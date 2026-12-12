@@ -30,7 +30,7 @@ export default function Photos() {
 
       <h2 className="center script-heading">Ons foto's</h2>
       <section className="card narrow center">
-        <p>Foto's van ons as paartjie, en later die professionele troufoto's. <span className="tbc">Volg binnekort</span></p>
+        <p>Die professionele troufoto's sal ná die troue hier opgelaai word. Hou gerus hierdie bladsy dop!</p>
       </section>
 
       {photos?.length > 0 && (
