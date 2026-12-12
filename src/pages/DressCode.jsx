@@ -17,8 +17,6 @@ export default function DressCode() {
           <p>{D.men}</p>
           <h3>Praktiese wenk</h3>
           <p>{D.tip}</p>
-            ))}
-          </div>
         </section>
       </div>
       <figure className="inspo">
