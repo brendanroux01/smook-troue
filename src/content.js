@@ -116,8 +116,8 @@ export const GIFTS = [
 ]
 
 export const CONTACT = {
-  name: TBC,
-  phone: TBC,
+  name: 'Tharina',
+  phone: '078 850 4807',
 }
 
 export const FAQ = [
