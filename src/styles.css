@@ -150,6 +150,7 @@ code { font-family: ui-monospace, Menlo, monospace; background: var(--teal-soft)
 .t-time { text-align: right; font-weight: 700; color: var(--teal-2); font-size: 0.95rem; }
 .t-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--coral); border: 3px solid var(--cream); box-shadow: 0 0 0 2px var(--coral); justify-self: center; position: relative; z-index: 1; margin-left: 3px; }
 .t-title { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); }
+.t-note { display: block; font-family: var(--sans); font-size: .9rem; color: var(--muted, #6b6b6b); margin-top: 2px; }
 .timeline-break { margin-top: 20px; }
 .timeline-break .t-dot { background: var(--teal); box-shadow: 0 0 0 2px var(--teal); }
 @media (max-width: 520px) {

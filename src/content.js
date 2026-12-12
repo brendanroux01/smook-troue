@@ -8,8 +8,10 @@ export const WEDDING = {
   brideFull: 'Susanna Catharina van Zyl',
   groomFull: 'Jeroen Willem Smook',
   dateLabel: '6 Februarie 2027',
-  // Seremonietyd nog te bevestig; aftelling tel tot middernag van die dag
-  dateISO: '2027-02-06T00:00:00+02:00',
+  // Aftelling tel tot die begin van die kerkseremonie
+  dateISO: '2027-02-06T11:00:00+02:00',
+  ceremonyTime: '11:00',
+  arrivalTime: '10:30',
   tagline: "Saam begin ons 'n nuwe hoofstuk",
 }
 
@@ -25,12 +27,14 @@ export const EVENTS = {
 }
 
 export const PROGRAM = [
-  { time: TBC, title: 'Kerkseremonie' },
-  { time: 'Ná die diens', title: 'Konfetti' },
-  { time: 'Ná die diens', title: 'Vingerete en troukoek' },
-  { time: 'Daarna', title: "Foto's saam met die bruidspaar" },
-  { time: 'Middag', title: 'Gesellige kuier by die kerk' },
-  { time: 'Later', title: 'Gaste vertrek na die onthaal' },
+  { time: '10:30', title: 'Aankoms by die kerk', note: 'Kom asseblief betyds sodat almal gemaklik kan sit.' },
+  { time: '11:00', title: 'Kerkseremonie' },
+  { time: 'Ná die diens', title: 'Konfetti', note: 'By die deur van die kerk wanneer die bruidspaar uitkom.' },
+  { time: '12:30', title: 'Vingerete en troukoek', note: "Foto's word tydens die canapé-onthaal geneem." },
+  { time: "Ná die foto's", title: 'Gesellige kuier by die kerk' },
+  { time: '15:30', title: "Bruidspaar vertrek vir foto's" },
+  { time: '17:30', title: 'Gaste vertrek na die onthaal', break: true },
+  { time: '18:00', title: 'Onthaal begin by die plot' },
   { time: '19:00', title: 'Spitbraai' },
   { time: 'Aand', title: 'Nagereg, musiek en kuier' },
 ]
@@ -41,14 +45,16 @@ export const VENUES = {
     name: 'Christelike Vereeninging van Suid Afrika (CVSA Bloempark)',
     address: '9 Bloem Street, Bloempark Agricultural Holdings, Emfuleni, 1931',
     coords: [-26.733131, 27.733968],
+    time: 'Aankoms 10:30, seremonie begin 11:00',
     parking: TBC,
-    food: "Ná die diens geniet ons ligte vingerete en troukoek by die kerk, en daar is tyd om saam te kuier en foto's saam met die bruidspaar te neem.",
+    food: "Ná die diens geniet ons vingerete en troukoek by die kerk (12:30). Foto's word tydens die canapé-onthaal geneem, en daarna kuier ons lekker saam.",
   },
   reception: {
     heading: 'Onthaal',
     name: 'Van Zyl Drilling perseel',
     address: '22 R42, Noordloch Agricultural Holdings, Emfuleni, 1931',
     coords: [-26.732931, 27.720493],
+    time: 'Onthaal begin 18:00',
     directions: TBC,
     parking: TBC,
   },
@@ -115,6 +121,7 @@ export const CONTACT = {
 }
 
 export const FAQ = [
+  { q: 'Hoe laat begin die troue?', a: 'Die kerkseremonie begin om 11:00. Kom asseblief teen 10:30 aan. Die aandonthaal by die plot begin om 18:00.', link: '/die-troudag' },
   { q: 'Mag ek iemand saambring?', a: 'Slegs persone soos per uitnodiging.' },
   { q: 'Is kinders welkom?', a: 'Soos per persoonlike uitnodiging.' },
   { q: 'Waar kan ek parkeer?', a: 'Aanwysings word voorsien. Sien die bladsy Aanwysings.', link: '/aanwysings' },

@@ -9,7 +9,7 @@ export default function Countdown({ compact = false }) {
   }, [])
   const diff = new Date(WEDDING.dateISO).getTime() - now
   if (diff <= 0) {
-    const dayEnd = new Date(WEDDING.dateISO).getTime() + 86400000
+    const dayEnd = new Date('2027-02-07T00:00:00+02:00').getTime()
     return <p className="countdown-text">{now < dayEnd ? 'Vandag is die groot dag!' : 'Ons is getroud! Dankie dat julle saam met ons gevier het.'}</p>
   }
   const d = Math.floor(diff / 86400000)

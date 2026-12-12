@@ -22,7 +22,7 @@ export default function Layout() {
           <Link to="/" className="names">
             {WEDDING.bride} <span className="amp">&amp;</span> {WEDDING.groom}
           </Link>
-          <p className="date">{WEDDING.dateLabel}</p>
+          <p className="date">{WEDDING.dateLabel} · {WEDDING.ceremonyTime}</p>
         </div>
         <button className="menu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Maak toe' : 'Spyskaart'}

@@ -44,6 +44,7 @@ export default function Venues() {
           <h2>{c.heading}</h2>
           <dl>
             <Row label="Kerk" value={c.name} />
+            <Row label="Tyd" value={c.time} />
             <Row label="Adres" value={c.address} />
             <Row label="Parkering" value={c.parking} />
           </dl>
@@ -55,6 +56,7 @@ export default function Venues() {
           <h2>{r.heading}</h2>
           <dl>
             <Row label="Plek" value={r.name} />
+            <Row label="Tyd" value={r.time} />
             <Row label="Adres" value={r.address} />
             <Row label="Ingang" value={r.directions} />
             <Row label="Parkering" value={r.parking} />

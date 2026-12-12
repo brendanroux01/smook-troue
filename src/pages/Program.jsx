@@ -11,10 +11,10 @@ export default function Program() {
       </PageTitle>
       <ol className="timeline">
         {PROGRAM.map((p, i) => (
-          <li key={i} className={i === 5 ? 'timeline-break' : ''}>
+          <li key={i} className={p.break ? 'timeline-break' : ''}>
             <span className="t-time"><Tbc value={p.time} /></span>
             <span className="t-dot" aria-hidden="true" />
-            <span className="t-title">{p.title}</span>
+            <span className="t-title">{p.title}{p.note && <small className="t-note">{p.note}</small>}</span>
           </li>
         ))}
       </ol>
