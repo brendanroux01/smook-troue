@@ -55,8 +55,29 @@ export const VENUES = {
 }
 
 // Vul aan soos die inligting inkom
+export const ACCOMMODATION_NOTE =
+  'Die pryse hieronder is aanduidende aanlyn begintariewe vir twee persone per nag, nie bevestigde trounaweekpryse nie. Kontak die blyplek direk om te bespreek.'
+
+// Elke blyplek: name, rating, reviews, price, address, contact, note, url (opsioneel)
 export const ACCOMMODATION = [
-  // { name: 'Gastehuis', contact: '082 000 0000', url: 'https://...', distance: '5 km van die plot', price: 'R800 – R1 200 per nag' },
+  {
+    group: 'Aanbevole gastehuise',
+    places: [
+      { name: 'Amadeus Guesthouse', rating: '4.7', reviews: 102, price: 'Vanaf R980 per nag', address: '8 Mozartstraat, SW5, Vanderbijlpark' },
+      { name: 'La Vita Dreams Guesthouse', address: '3 Mozartstraat, SW5, Vanderbijlpark', contact: '076 505 7358', note: 'Ook geskik vir gesinne met kinders.' },
+      { name: 'Aark Guest Lodge', price: 'Vanaf R1 200 per nag', address: '7 Groendoringstraat, SE3, Vanderbijlpark', contact: '082 558 9086', note: '17 slaapkamers, goeie opsie vir groter groepe.' },
+      { name: 'Asante Guest House', price: "Vanaf R1 250 vir 'n enkelkamer", address: '3 Groendoringstraat, SE3, Vanderbijlpark', contact: '082 410 1808', note: '8 slaapkamers, ontbyt ingesluit.' },
+      { name: 'Huis Afrika', price: 'Vanaf R750 per nag', address: '32 Offenbachstraat, SW5, Vanderbijlpark', contact: '083 402 1960' },
+      { name: 'Mall Guesthouse', price: 'Vanaf R600 per nag (bevestig besetting)', address: '4 Herman Ecksteinstraat, SW2, Vanderbijlpark', contact: '082 856 3032', note: 'Meer begrotingsvriendelik.' },
+    ],
+  },
+  {
+    group: 'Verblyf langs die rivier',
+    intro: "Vir gaste wat sommer 'n naweek daarvan wil maak.",
+    places: [
+      { name: 'Vaal River Lodge and Spa', rating: '4.4', reviews: 345, address: '40 Northdene, Vanderbijlpark', contact: '082 883 7505', note: 'Restaurant, spa en rivieruitsig.' },
+    ],
+  },
 ]
 
 export const DRESS_CODE = {

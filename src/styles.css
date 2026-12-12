@@ -289,3 +289,18 @@ dl { margin: 0 0 1em; }
 .mod-item figcaption { padding: 8px 12px; display: flex; flex-direction: column; font-size: 0.9rem; flex: 1; }
 .mod-actions { display: flex; gap: 6px; padding: 0 12px 12px; }
 .qr { width: 240px; margin: 0 auto 12px; }
+
+/* Verblyf */
+.stay-group { margin-bottom: 30px; }
+.stay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.stay-card { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--sage); border-radius: var(--radius); padding: 20px 22px; display: flex; flex-direction: column; }
+.stay-card:nth-child(3n+2) { border-top-color: var(--coral); }
+.stay-card:nth-child(3n+3) { border-top-color: var(--blush); }
+.stay-card h3 { margin: 0 0 4px; font-size: 1.45rem; }
+.stay-card p { margin: 0 0 6px; }
+.stay-rating { color: var(--muted); font-size: 0.92rem; }
+.stars { color: var(--mustard); }
+.stay-price { font-weight: 700; color: var(--teal-2); }
+.stay-address { color: var(--muted); font-size: 0.95rem; }
+.stay-note { font-style: italic; font-family: var(--serif); font-size: 1.1rem; }
+.stay-actions { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
