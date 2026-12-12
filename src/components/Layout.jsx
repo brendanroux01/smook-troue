@@ -11,6 +11,42 @@ export default function Layout() {
     setOpen(false)
     window.scrollTo(0, 0)
   }, [pathname])
+
+  // Sagte "fade-up" vir kaarte en blokke soos hulle in sig kom
+  useEffect(() => {
+    const SEL = '.content .card, .content .quick-link, .content .timeline li, .content .inspo, .content .couple-photo, .content .gallery-item, .content .stay-card'
+    const seen = new WeakSet()
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const limit = window.innerHeight * 0.92
+      document.querySelectorAll('.reveal:not(.in)').forEach((el) => {
+        if (el.getBoundingClientRect().top < limit) el.classList.add('in')
+      })
+    }
+    const scan = () => {
+      let n = 0
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (seen.has(el)) return
+        seen.add(el)
+        el.classList.add('reveal')
+        el.style.setProperty('--d', `${Math.min(n++, 5) * 70}ms`)
+      })
+      requestAnimationFrame(check)
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check) }
+    scan()
+    const mo = new MutationObserver(scan)
+    const main = document.querySelector('.content')
+    if (main) mo.observe(main, { childList: true, subtree: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      mo.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [pathname])
   const home = pathname === '/'
 
   return (
@@ -38,9 +74,13 @@ export default function Layout() {
           </NavLink>
         </nav>
       </header>
-      <main className="content">
-        <Outlet />
-      </main>
+      <div className="page-body">
+        <div className="wm wm-l" aria-hidden="true" />
+        <div className="wm wm-r" aria-hidden="true" />
+        <main key={pathname} className="content page-enter">
+          <Outlet />
+        </main>
+      </div>
       <footer className="site-footer">
         <img src="/img/logo-cream.png" alt="" className="footer-logo" />
         <Countdown compact />
