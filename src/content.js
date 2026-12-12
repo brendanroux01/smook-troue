@@ -101,6 +101,13 @@ export const DRESS_CODE = {
   tip: "'n Gedeelte van die onthaalarea bestaan uit plaveisel en gruis. Hou dit gerus in gedagte wanneer julle jul skoene kies.",
 }
 
+export const BANK = [
+  ['Bank', 'First National Bank (FNB)'],
+  ['Rekeningtipe', 'Tjekrekening'],
+  ['Takkode', '250 655'],
+  ['Rekeningnommer', '62110766295'],
+]
+
 export const GIFTS = [
   "Julle teenwoordigheid op ons troudag is vir ons die mooiste geskenk.",
   "Indien julle ons tog met iets wil seën terwyl ons, ons nuwe lewe saam begin, sal ons enige geskenk met dankbaarheid ontvang. 'n Kontantbydrae tot ons nuwe huis en toekoms sal ook baie waardeer word.",

@@ -302,3 +302,7 @@ dl { margin: 0 0 1em; }
 .stay-address { color: var(--muted); font-size: 0.95rem; }
 .stay-note { font-style: italic; font-family: var(--serif); font-size: 1.1rem; }
 .stay-actions { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.bank { display: grid; gap: 8px; max-width: 360px; margin: 0 auto; text-align: left; }
+.bank div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid rgba(0,0,0,.08); padding-bottom: 6px; }
+.bank dt { color: var(--muted); }
+.bank dd { margin: 0; font-weight: 700; color: var(--ink); }
