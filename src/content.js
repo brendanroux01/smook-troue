@@ -125,7 +125,7 @@ export const FAQ = [
   { q: 'Mag ek iemand saambring?', a: 'Slegs persone soos per uitnodiging.' },
   { q: 'Is kinders welkom?', a: 'Soos per persoonlike uitnodiging.' },
   { q: 'Waar kan ek parkeer?', a: 'Aanwysings word voorsien. Sien die bladsy Aanwysings.', link: '/aanwysings' },
-  { q: 'Moet ek my eie drank saambring?', a: 'Wyn en koeldrank word voorsien. Julle is welkom om jul eie sterk drank saam te bring.' },
+  { q: 'Kan ek my eie drank saambring?', a: "Beslis! Ons sorg vir wyn en koeldrank, maar julle is baie welkom om jul eie koelboks met jul gunstelingdrankies saam te bring. Pak dit gerus vol, en kom geniet die aand saam met ons." },
   { q: 'Is daar verblyf naby?', a: 'Sien die verblyfafdeling.', link: '/verblyf' },
   { q: 'Wat moet ek aantrek?', a: 'Sien die dragkode.', link: '/dragkode' },
   { q: 'Wie kontak ek indien ek vrae het?', a: 'contact' },
