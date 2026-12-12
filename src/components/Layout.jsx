@@ -18,8 +18,10 @@ export default function Layout() {
     <div className="site">
       {DEMO && <div className="demo-bar">Demo-modus: data word net in hierdie blaaier gestoor.</div>}
       <header className="site-header">
-        <FloralBanner height={home ? 190 : 120} />
-        <div className={`masthead ${home ? "" : "masthead-sub"}`}>
+        <div className="banner-wrap">
+          <FloralBanner height={home ? 190 : 120} />
+        </div>
+        <div className="masthead">
           <Link to="/" className="names">
             {WEDDING.bride} <span className="amp">&amp;</span> {WEDDING.groom}
           </Link>

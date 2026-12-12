@@ -73,8 +73,9 @@ code { font-family: ui-monospace, Menlo, monospace; background: var(--teal-soft)
 .demo-bar { background: var(--mustard); color: #3d2e00; text-align: center; font-size: 0.85rem; padding: 4px; }
 .site-header { background: #fff; border-bottom: 1px solid var(--line); text-align: center; position: relative; }
 .floral-banner { width: 100%; display: block; }
-.masthead { margin-top: -40px; position: relative; padding: 0 16px; }
-.masthead-sub { margin-top: 4px; }
+.banner-wrap { position: relative; }
+.banner-wrap::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff); pointer-events: none; }
+.masthead { position: relative; padding: 6px 16px 0; }
 .names { font-family: var(--serif); font-style: italic; font-weight: 600; color: var(--teal); text-decoration: none; font-size: clamp(2rem, 6vw, 3rem); }
 .amp { font-family: var(--script); font-style: normal; color: var(--raspberry); font-size: 1.1em; padding: 0 4px; }
 .date { font-family: var(--serif); font-size: 1.25rem; color: var(--teal-2); margin: 0 0 6px; letter-spacing: 0.08em; }
@@ -285,3 +286,4 @@ dl { margin: 0 0 1em; }
 .mod-item figcaption { padding: 8px 12px; display: flex; flex-direction: column; font-size: 0.9rem; flex: 1; }
 .mod-actions { display: flex; gap: 6px; padding: 0 12px 12px; }
 .qr { width: 240px; margin: 0 auto 12px; }
+@media (max-width: 760px) { .floral-banner { height: 130px !important; } }
