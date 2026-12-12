@@ -314,30 +314,28 @@ dl { margin: 0 0 1em; }
   position: absolute; top: 24px; bottom: 0; width: clamp(150px, calc((100vw - 1000px) / 2 + 40px), 340px);
   background: url('/img/watermerk.webp') repeat-y top left / 100% auto;
   pointer-events: none; z-index: 0; opacity: 0.75;
-  animation: wm-in 1.6s ease-out both, wm-drift 14s ease-in-out 1.6s infinite alternate;
+  animation: wm-in 1.6s ease-out both;
 }
 .wm-l { left: 0; }
 .wm-r { right: 0; transform: scaleX(-1); background-position: top 380px left; }
 @media (max-width: 1100px) { .wm { width: 120px; opacity: 0.55; } }
 @media (max-width: 760px) { .wm { width: 70px; opacity: 0.4; } }
 @keyframes wm-in { from { opacity: 0; } }
-@keyframes wm-drift { to { background-position-y: 14px; } }
-.wm-r { animation: wm-in 1.6s ease-out both, wm-drift-r 14s ease-in-out 1.6s infinite alternate; }
-@keyframes wm-drift-r { from { background-position-y: 380px; } to { background-position-y: 394px; } }
 
 /* ---------- Elegante animasies ---------- */
-.page-enter { animation: page-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+.page-enter { animation: page-in 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
 
 .garland { animation: garland-in 1.4s ease-out both; }
 @keyframes garland-in { from { opacity: 0; transform: translateY(-14px); } }
 .masthead .names { animation: names-in 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s both; }
-@keyframes names-in { from { opacity: 0; letter-spacing: 0.12em; filter: blur(3px); } }
+@keyframes names-in { from { opacity: 0; transform: translateY(8px); } }
 .masthead .date { animation: fade-in 1s ease-out 0.6s both; }
 @keyframes fade-in { from { opacity: 0; } }
 
 .hero-logo { animation: bloom 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s both; }
-@keyframes bloom { from { opacity: 0; transform: scale(0.94); filter: blur(4px); } }
+@keyframes bloom { from { opacity: 0; transform: scale(0.96); } }
 .hero .tagline { animation: fade-up 1s ease-out 0.7s both; }
 .hero .countdown, .hero .countdown-text { animation: fade-up 1s ease-out 0.9s both; }
 .hero .btn-big { animation: fade-up 1s ease-out 1.1s both; }
@@ -350,18 +348,19 @@ dl { margin: 0 0 1em; }
 .page-title .divider span { display: inline-block; animation: spin-in 1.2s ease-out 0.4s both; }
 @keyframes spin-in { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } }
 
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s ease-out var(--d, 0ms), transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) var(--d, 0ms); }
+.reveal { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity 0.7s ease-out var(--d, 0ms), transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) var(--d, 0ms); will-change: opacity, transform; }
+.reveal.in { will-change: auto; }
 .reveal.in { opacity: 1; transform: none; }
 
 .btn { transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease; }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(31, 77, 71, 0.18); }
 .btn-primary { position: relative; overflow: hidden; }
 .btn-primary::after {
-  content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+  content: ''; position: absolute; top: 0; left: 0; width: 40%; height: 100%; pointer-events: none;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-  transform: skewX(-20deg); animation: shimmer 5s ease-in-out 2s infinite;
+  transform: translateX(-150%) skewX(-20deg); animation: shimmer 6s ease-in-out 2s infinite;
 }
-@keyframes shimmer { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+@keyframes shimmer { 0%, 75% { transform: translateX(-150%) skewX(-20deg); } 100% { transform: translateX(350%) skewX(-20deg); } }
 .quick-link { transition: border-color 0.25s, transform 0.3s ease, box-shadow 0.3s ease; }
 .quick-link:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(31, 77, 71, 0.1); }
 .countdown-num { transition: transform 0.3s ease; }
