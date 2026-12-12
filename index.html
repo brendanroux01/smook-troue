@@ -12,6 +12,16 @@
     <title>Tharina &amp; Jeroen · 6 Februarie 2027</title>
   </head>
   <body>
+    <script>
+      // Uitnodiging- en wagwoordskakels van Supabase kom by die tuisblad uit; stuur dit na /admin
+      (function () {
+        var h = window.location.hash || ''
+        if (/type=(invite|recovery)/.test(h)) sessionStorage.setItem('needsPw', '1')
+        if (/(access_token=|type=(invite|recovery)|error_code=)/.test(h) && window.location.pathname !== '/admin') {
+          window.location.replace('/admin' + h)
+        }
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

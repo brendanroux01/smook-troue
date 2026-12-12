@@ -11,7 +11,10 @@ import { exportAll } from './excel'
 function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() =>
+    /error_code=/.test(window.location.hash)
+      ? 'Die skakel in die e-pos het verval of is reeds gebruik. Tik jou e-pos hieronder in en kliek "Wagwoord vergeet?" vir \u2019n nuwe skakel.'
+      : '')
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
   const submit = async (e) => {
@@ -102,7 +105,7 @@ export default function Admin() {
   const [tab, setTab] = useState('oorsig')
   const [invitations, setInvitations] = useState(null)
   const [error, setError] = useState('')
-  const [needsPw, setNeedsPw] = useState(() => /type=(recovery|invite)/.test(window.location.hash))
+  const [needsPw, setNeedsPw] = useState(() => /type=(recovery|invite)/.test(window.location.hash) || sessionStorage.getItem('needsPw') === '1')
 
   useEffect(() => {
     api.getSession().then(setSession)
@@ -128,7 +131,7 @@ export default function Admin() {
   }, [allowed, reload])
 
   if (session === undefined) return <div className="admin-login"><p>Laai…</p></div>
-  if (needsPw && session) return <NewPassword onDone={() => { setNeedsPw(false); window.history.replaceState(null, '', '/admin') }} />
+  if (needsPw && session) return <NewPassword onDone={() => { setNeedsPw(false); sessionStorage.removeItem('needsPw'); window.history.replaceState(null, '', '/admin') }} />
   if (!session) return <Login />
   if (allowed === false)
     return (
