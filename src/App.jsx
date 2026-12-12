@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { Routes, Route, Link } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
-import Story from './pages/Story'
 import Program from './pages/Program'
 import Venues from './pages/Venues'
 import Stay from './pages/Stay'
@@ -31,7 +30,6 @@ export default function App() {
       <Route path="/admin" element={<Suspense fallback={<p className="center">Laai…</p>}><Admin /></Suspense>} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
-        <Route path="ons-storie" element={<Story />} />
         <Route path="die-troudag" element={<Program />} />
         <Route path="aanwysings" element={<Venues />} />
         <Route path="verblyf" element={<Stay />} />

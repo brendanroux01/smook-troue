@@ -115,11 +115,6 @@ export const GIFTS = {
   text: TBC,
 }
 
-export const STORY = {
-  // Kort stukkie oor hoe Tharina en Jeroen ontmoet het, die verlowing, ens.
-  paragraphs: [],
-}
-
 export const CONTACT = {
   name: TBC,
   phone: TBC,
@@ -138,7 +133,6 @@ export const FAQ = [
 
 export const NAV = [
   { to: '/', label: 'Tuisblad' },
-  { to: '/ons-storie', label: 'Ons storie' },
   { to: '/die-troudag', label: 'Die troudag' },
   { to: '/aanwysings', label: 'Aanwysings' },
   { to: '/dragkode', label: 'Dragkode' },
