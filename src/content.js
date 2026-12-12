@@ -110,8 +110,8 @@ export const DRESS_CODE = {
 }
 
 export const GIFTS = [
-  "Julle teenwoordigheid op ons troudag is vir ons die grootste en mooiste geskenk.",
-  "Indien julle ons tog met iets wil seën terwyl ons ons nuwe lewe saam begin, sal ons enige geskenk met dankbaarheid ontvang. 'n Kontantbydrae tot ons nuwe huis en toekoms sal ook baie waardeer word.",
+  "Julle teenwoordigheid op ons troudag is vir ons die mooiste geskenk.",
+  "Indien julle ons tog met iets wil seën terwyl ons, ons nuwe lewe saam begin, sal ons enige geskenk met dankbaarheid ontvang. 'n Kontantbydrae tot ons nuwe huis en toekoms sal ook baie waardeer word.",
   "Ons is innig dankbaar vir elkeen van julle wat hierdie dag saam met ons vier.",
 ]
 
