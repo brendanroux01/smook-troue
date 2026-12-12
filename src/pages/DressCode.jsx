@@ -28,12 +28,12 @@ export default function DressCode() {
           </div>
         </section>
       </div>
-      <h2 className="center script-heading">Inspirasie</h2>
       <figure className="inspo">
-        <img src="/img/dragkode-inspirasie.jpg" alt="Inspirasie: dames in kleurvolle formele rokke met hoede, en here in formele pakke" loading="lazy" />
-      </figure>
-      <figure className="inspo">
-        <img src="/img/dragkode-uitrustings.jpg" alt="Voorbeelde van formele rokke, hoede en pakke in die troue se kleure" loading="lazy" />
+        <img
+          src="/img/dragkode-bord.jpg"
+          alt="Dragkode formeel: dames in formele rokke met bedekte skouers en verskillende hoede, 'n dame met 'n sjaal oor oop skouers by die kerk, en here in formele pakke, met die troue se kleure"
+          loading="lazy"
+        />
       </figure>
     </>
   )
