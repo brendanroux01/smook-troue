@@ -104,12 +104,6 @@ export const DRESS_CODE = {
   ],
 }
 
-export const FOOD = [
-  { title: 'By die kerk', text: 'Ligte vingerete en troukoek ná die kerkseremonie.' },
-  { title: 'By die onthaal', text: 'Spitbraai en slaaie om 19:00, gevolg deur nagereg.' },
-  { title: 'Drank', text: 'Wyn en koeldrank word voorsien. Gaste is welkom om hul eie sterk drank saam te bring.' },
-]
-
 export const GIFTS = {
   // Laat leeg as die paartjie niks hieroor wil sê nie; die bladsy wys dan 'n "nog te bevestig"-merk
   text: TBC,
@@ -137,7 +131,6 @@ export const NAV = [
   { to: '/aanwysings', label: 'Aanwysings' },
   { to: '/dragkode', label: 'Dragkode' },
   { to: '/verblyf', label: 'Verblyf' },
-  { to: '/kos-en-drank', label: 'Kos & drank' },
   { to: '/trougeskenke', label: 'Trougeskenke' },
   { to: '/fotos', label: "Foto's" },
   { to: '/vrae', label: 'Algemene vrae' },
