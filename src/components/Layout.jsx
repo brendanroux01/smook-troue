@@ -17,9 +17,8 @@ export default function Layout() {
     <div className="site">
       {DEMO && <div className="demo-bar">Demo-modus: data word net in hierdie blaaier gestoor.</div>}
       <header className="site-header">
-        <img src="/img/blomme-hoek.webp" alt="" className={`corner corner-left ${home ? 'corner-big' : ''}`} />
-        <img src="/img/blomme-hoek.webp" alt="" className={`corner corner-right ${home ? 'corner-big' : ''}`} />
-        <div className={`masthead ${home ? 'masthead-big' : ''}`}>
+        <img src="/img/blommeslinger.webp" alt="" className={`garland ${home ? 'garland-big' : ''}`} />
+        <div className="masthead">
           <Link to="/" className="names">
             {WEDDING.bride} <span className="amp">&amp;</span> {WEDDING.groom}
           </Link>

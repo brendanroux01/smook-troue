@@ -72,17 +72,10 @@ code { font-family: ui-monospace, Menlo, monospace; background: var(--teal-soft)
 /* ---------- Kop ---------- */
 .demo-bar { background: var(--mustard); color: #3d2e00; text-align: center; font-size: 0.85rem; padding: 4px; }
 .site-header { background: #fff; border-bottom: 1px solid var(--line); text-align: center; position: relative; }
-.site-header { overflow: hidden; }
-.corner { position: absolute; top: -6px; width: clamp(130px, 22vw, 290px); pointer-events: none; user-select: none; }
-.corner-big { width: clamp(150px, 27vw, 360px); }
-.corner-left { left: -8px; }
-.corner-right { right: -8px; transform: scaleX(-1); }
-.masthead { position: relative; padding: clamp(26px, 5vw, 60px) 16px 0; }
-.masthead-big { padding-top: clamp(40px, 8vw, 110px); padding-bottom: clamp(0px, 3vw, 40px); }
-@media (max-width: 760px) {
-  .masthead { padding-top: 96px; }
-  .masthead-big { padding-top: 116px; padding-bottom: 0; }
-}
+.garland { width: 100%; height: clamp(100px, 13vw, 175px); object-fit: cover; object-position: center top; display: block; }
+.garland-big { height: clamp(120px, 15vw, 215px); }
+.masthead { position: relative; padding: 4px 16px 0; }
+
 .names { font-family: var(--serif); font-style: italic; font-weight: 600; color: var(--teal); text-decoration: none; font-size: clamp(2rem, 6vw, 3rem); }
 .amp { font-family: var(--script); font-style: normal; color: var(--raspberry); font-size: 1.1em; padding: 0 4px; }
 .date { font-family: var(--serif); font-size: 1.25rem; color: var(--teal-2); margin: 0 0 6px; letter-spacing: 0.08em; }
