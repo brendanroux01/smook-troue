@@ -49,7 +49,7 @@ export default function SettingsAdmin() {
       </form>
       <section className="admin-card center">
         <h2>QR-kode vir foto-oplaai</h2>
-        <p className="muted small">Druk dit vir die tafels of die fotohoekie. Dit wys na {uploadUrl}</p>
+        <p className="muted small">Druk dit vir die tafels. Dit wys na {uploadUrl}</p>
         {qr && <img src={qr} alt="QR-kode vir foto-oplaai" className="qr" />}
         {qr && <p><a className="btn btn-outline btn-small" href={qr} download="QR-foto-oplaai.png">Laai QR-kode af</a></p>}
       </section>

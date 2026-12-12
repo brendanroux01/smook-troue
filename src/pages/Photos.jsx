@@ -16,23 +16,17 @@ export default function Photos() {
   return (
     <>
       <PageTitle kicker="Herinneringe" title="Foto's" />
-      <div className="two-col">
-        <section className="card">
-          <h2>Fotohoekie by die kerk</h2>
-          <p>Daar sal 'n fotohoekie by die kerk wees. Kom neem 'n foto saam met jou mense en die bruidspaar! <span className="tbc">Meer inligting volg</span></p>
-        </section>
-        <section className="card">
-          <h2>Deel julle foto's</h2>
-          {open ? (
-            <>
-              <p>Het jy mooi foto's van die dag geneem? Laai dit op sodat ons dit kan sien. Ons keur elke foto goed voordat dit hier verskyn.</p>
-              <p><Link to="/oplaai" className="btn btn-primary">Laai foto's op</Link></p>
-            </>
-          ) : (
-            <p>Op en ná die troudag kan julle hier julle eie foto's oplaai (oop vanaf {s ? fmtDate(s.photo_upload_opens_at) : '6 Februarie 2027'}). Daar sal ook 'n QR-kode by die troue wees.</p>
-          )}
-        </section>
-      </div>
+      <section className="card narrow center">
+        <h2>Deel julle foto's</h2>
+        {open ? (
+          <>
+            <p>Het jy mooi foto's van die dag geneem? Laai dit op sodat ons dit kan sien. Ons keur elke foto goed voordat dit hier verskyn.</p>
+            <p><Link to="/oplaai" className="btn btn-primary">Laai foto's op</Link></p>
+          </>
+        ) : (
+          <p>Op en ná die troudag kan julle hier julle eie foto's oplaai (oop vanaf {s ? fmtDate(s.photo_upload_opens_at) : '6 Februarie 2027'}). Daar sal ook 'n QR-kode by die troue wees.</p>
+        )}
+      </section>
 
       <h2 className="center script-heading">Ons foto's</h2>
       <section className="card narrow center">
