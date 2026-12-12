@@ -99,14 +99,6 @@ export const DRESS_CODE = {
     'Dames, hierdie is die ideale geleentheid om daardie mooi hoed uit die kas te haal!',
   ],
   tip: "'n Gedeelte van die onthaalarea bestaan uit plaveisel en gruis. Hou dit gerus in gedagte wanneer julle jul skoene kies.",
-  palette: [
-    { name: 'Donker blougroen', hex: '#16655a' },
-    { name: 'Framboospienk', hex: '#d6336c' },
-    { name: 'Koraal', hex: '#f4846a' },
-    { name: 'Mosterdgeel', hex: '#e2b84b' },
-    { name: 'Salie', hex: '#a7b98f' },
-    { name: 'Bloos', hex: '#f6b5ac' },
-  ],
 }
 
 export const GIFTS = [

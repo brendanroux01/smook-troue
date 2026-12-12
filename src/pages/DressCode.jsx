@@ -17,13 +17,6 @@ export default function DressCode() {
           <p>{D.men}</p>
           <h3>Praktiese wenk</h3>
           <p>{D.tip}</p>
-          <h3>Ons kleure</h3>
-          <div className="palette">
-            {D.palette.map((c) => (
-              <div key={c.hex} className="swatch">
-                <span style={{ background: c.hex }} />
-                <small>{c.name}</small>
-              </div>
             ))}
           </div>
         </section>
@@ -31,7 +24,7 @@ export default function DressCode() {
       <figure className="inspo">
         <img
           src="/img/dragkode-bord.jpg"
-          alt="Dragkode formeel: dames in formele rokke met bedekte skouers en verskillende hoede, 'n dame met 'n sjaal oor oop skouers by die kerk, en here in formele pakke, met die troue se kleure"
+          alt="Dragkode formeel: dames in formele rokke met bedekte skouers en verskillende hoede, 'n dame met 'n sjaal oor oop skouers by die kerk, en here in formele pakke"
           loading="lazy"
         />
       </figure>
