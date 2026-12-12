@@ -1,12 +1,12 @@
 import PageTitle from '../components/PageTitle'
-import Tbc from '../components/Tbc'
 import { VENUES } from '../content'
 
 function Row({ label, value }) {
+  if (!value) return null // versteek rye wat nog nie ingevul is nie
   return (
     <div className="info-row">
       <dt>{label}</dt>
-      <dd><Tbc value={value} /></dd>
+      <dd>{value}</dd>
     </div>
   )
 }
