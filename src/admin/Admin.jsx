@@ -160,6 +160,7 @@ export default function Admin() {
         <div className="admin-actions">
           <button className="btn btn-light btn-small" disabled={!invitations} onClick={() => exportAll(invitations)}>Laai Excel af</button>
           <Link to="/" className="btn btn-ghost btn-small">Webwerf</Link>
+          <button className="btn btn-ghost btn-small" onClick={() => setNeedsPw(true)}>Verander wagwoord</button>
           <button className="btn btn-ghost btn-small" onClick={api.signOut}>Meld af</button>
         </div>
       </header>
