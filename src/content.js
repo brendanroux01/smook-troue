@@ -33,7 +33,7 @@ export const PROGRAM = [
   { time: '12:30', title: 'Vingerete en troukoek', note: "Foto's word tydens die canapé-onthaal geneem." },
   { time: "Ná die foto's", title: 'Gesellige kuier by die kerk' },
   { time: '15:30', title: "Bruidspaar vertrek vir foto's" },
-  { time: '17:30', title: 'Gaste vertrek na die onthaal', break: true },
+  { time: '16:30', title: 'Gaste vertrek na die onthaal', break: true },
   { time: '18:00', title: 'Onthaal en spitbraai by die plot' },
   { time: 'Aand', title: 'Nagereg, musiek en kuier' },
 ]
