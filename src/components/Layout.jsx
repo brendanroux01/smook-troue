@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
-import FloralBanner from './FloralBanner'
 import Countdown from './Countdown'
 import { NAV, WEDDING } from '../content'
 import { DEMO } from '../lib/supabase'
@@ -18,10 +17,9 @@ export default function Layout() {
     <div className="site">
       {DEMO && <div className="demo-bar">Demo-modus: data word net in hierdie blaaier gestoor.</div>}
       <header className="site-header">
-        <div className="banner-wrap">
-          <FloralBanner height={home ? 190 : 120} />
-        </div>
-        <div className="masthead">
+        <img src="/img/blomme-hoek.webp" alt="" className={`corner corner-left ${home ? 'corner-big' : ''}`} />
+        <img src="/img/blomme-hoek.webp" alt="" className={`corner corner-right ${home ? 'corner-big' : ''}`} />
+        <div className={`masthead ${home ? 'masthead-big' : ''}`}>
           <Link to="/" className="names">
             {WEDDING.bride} <span className="amp">&amp;</span> {WEDDING.groom}
           </Link>
