@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Countdown from '../components/Countdown'
-import { WEDDING, WELCOME, EVENTS } from '../content'
+import { WEDDING, WELCOME } from '../content'
 import { useSettings, fmtDate } from '../lib/useSettings'
 
 export default function Home() {
@@ -18,11 +18,6 @@ export default function Home() {
       <section className="card welcome">
         <h2>Welkom</h2>
         {WELCOME.map((p) => <p key={p}>{p}</p>)}
-        <p>Bevestig asseblief julle bywoning van die volgende:</p>
-        <ul className="events">
-          <li>{EVENTS.church}</li>
-          <li>{EVENTS.reception}</li>
-        </ul>
         <p className="signoff">Liefde, {WEDDING.bride} &amp; {WEDDING.groom}</p>
       </section>
 
