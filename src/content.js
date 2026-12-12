@@ -38,7 +38,7 @@ export const PROGRAM = [
 export const VENUES = {
   church: {
     heading: 'Seremonie',
-    name: TBC,
+    name: 'Christelike Vereeninging van Suid Afrika (CVSA Bloempark)',
     address: '9 Bloem Street, Bloempark Agricultural Holdings, Emfuleni, 1931',
     coords: [-26.733131, 27.733968],
     parking: TBC,
