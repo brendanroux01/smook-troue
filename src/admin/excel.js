@@ -1,0 +1,217 @@
+// Excel invoer en uitvoer (ExcelJS word eers gelaai wanneer dit nodig is)
+import { rsvpLink, newCode, normCode } from '../lib/codes'
+import { EVENTS } from '../content'
+
+const loadExcel = () => import('exceljs').then((m) => m.default || m)
+
+function download(buffer, filename) {
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
+
+const yn = (v) => (v === true ? 'Ja' : v === false ? 'Nee' : '')
+const stamp = () => new Date().toISOString().slice(0, 10)
+
+function styleHeader(ws) {
+  ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }
+  ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4D47' } }
+  ws.views = [{ state: 'frozen', ySplit: 1 }]
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: ws.columnCount } }
+}
+
+export async function downloadTemplate() {
+  const ExcelJS = await loadExcel()
+  const wb = new ExcelJS.Workbook()
+  const ws = wb.addWorksheet('Gastelys')
+  ws.columns = [
+    { header: 'Gesin / Paartjie', key: 'h', width: 30 },
+    { header: 'Naam en van', key: 'n', width: 28 },
+    { header: 'Kerk (Ja/Nee)', key: 'c', width: 14 },
+    { header: 'Onthaal (Ja/Nee)', key: 'r', width: 16 },
+    { header: 'Kode (opsioneel)', key: 'k', width: 16 },
+    { header: 'Notas', key: 'x', width: 30 },
+  ]
+  ws.addRows([
+    { h: 'Familie Botha', n: 'Jan Botha', c: 'Ja', r: 'Ja' },
+    { h: 'Familie Botha', n: 'Marie Botha', c: 'Ja', r: 'Ja' },
+    { h: 'Oom Piet en Tannie Sannie', n: 'Piet du Toit', c: 'Ja', r: 'Nee', x: 'Net kerk' },
+    { h: 'Oom Piet en Tannie Sannie', n: 'Sannie du Toit', c: 'Ja', r: 'Nee' },
+  ])
+  styleHeader(ws)
+  const help = wb.addWorksheet('Hoe om te gebruik')
+  help.getColumn(1).width = 100
+  ;[
+    'Een ry per persoon. Persone met dieselfde "Gesin / Paartjie" kry saam een uitnodigingskode.',
+    'Kerk en Onthaal: is hierdie gesin na die kerkseremonie en/of die aandonthaal by die plot genooi? Leeg beteken Ja.',
+    'Kode: laat leeg, dan maak die stelsel self ’n unieke kode.',
+    'Vee die voorbeeldrye uit voordat julle invoer.',
+  ].forEach((t) => help.addRow([t]))
+  download(await wb.xlsx.writeBuffer(), 'Gastelys-templaat.xlsx')
+}
+
+const cellText = (v) => {
+  if (v == null) return ''
+  if (typeof v === 'object') {
+    if (v.richText) return v.richText.map((r) => r.text).join('')
+    if (v.text) return String(v.text)
+    if (v.result != null) return String(v.result)
+  }
+  return String(v).trim()
+}
+
+const parseYes = (s) => {
+  const t = s.trim().toLowerCase()
+  if (!t) return true
+  return !['nee', 'no', 'n', '0', 'false', 'x'].includes(t)
+}
+
+// Gee terug: [{ household, guests: [names], invited_church, invited_reception, code, notes }]
+export async function parseGuestList(file, existingCodes) {
+  const ExcelJS = await loadExcel()
+  const wb = new ExcelJS.Workbook()
+  const buf = await file.arrayBuffer()
+  if (file.name.toLowerCase().endsWith('.csv')) {
+    throw new Error('Stoor asseblief die lêer as .xlsx en probeer weer.')
+  }
+  await wb.xlsx.load(buf)
+  const ws = wb.worksheets[0]
+  const headers = {}
+  ws.getRow(1).eachCell((cell, col) => {
+    const h = cellText(cell.value).toLowerCase()
+    if (/gesin|huishou|paartjie|groep|uitnodiging/.test(h)) headers.household ??= col
+    else if (/kode|code/.test(h)) headers.code ??= col
+    else if (/naam|name|gas/.test(h)) headers.name ??= col
+    else if (/kerk|seremonie|church/.test(h)) headers.church ??= col
+    else if (/onthaal|plot|reception/.test(h)) headers.reception ??= col
+    else if (/nota|note/.test(h)) headers.notes ??= col
+  })
+  if (!headers.name) throw new Error('Kon nie ’n kolom "Naam en van" vind nie. Gebruik asseblief die templaat.')
+
+  const groups = new Map()
+  const warnings = []
+  ws.eachRow((row, r) => {
+    if (r === 1) return
+    const get = (k) => (headers[k] ? cellText(row.getCell(headers[k]).value) : '')
+    const names = get('name').split(/[\n;]+/).map((s) => s.trim()).filter(Boolean)
+    if (!names.length) return
+    const household = get('household') || names.join(' & ')
+    const key = household.toLowerCase()
+    if (!groups.has(key)) {
+      groups.set(key, {
+        household,
+        guests: [],
+        invited_church: parseYes(get('church')),
+        invited_reception: parseYes(get('reception')),
+        code: normCode(get('code')),
+        notes: get('notes'),
+      })
+    }
+    const g = groups.get(key)
+    g.guests.push(...names)
+    if (!g.code && get('code')) g.code = normCode(get('code'))
+    if (!g.notes && get('notes')) g.notes = get('notes')
+  })
+
+  const used = new Set(existingCodes)
+  const list = [...groups.values()]
+  for (const g of list) {
+    if (g.code && used.has(g.code)) {
+      warnings.push(`Kode ${g.code} (${g.household}) bestaan reeds; ’n nuwe kode is gemaak.`)
+      g.code = ''
+    }
+    if (!g.code) g.code = newCode(used)
+    used.add(g.code)
+    if (!g.invited_church && !g.invited_reception) warnings.push(`${g.household} is na geeneen van die geleenthede genooi nie.`)
+  }
+  return { list, warnings }
+}
+
+export async function exportAll(invitations) {
+  const ExcelJS = await loadExcel()
+  const wb = new ExcelJS.Workbook()
+  wb.creator = 'Tharina & Jeroen'
+
+  const people = invitations.flatMap((i) => i.guests.map((g) => ({ i, g })))
+  const sum = wb.addWorksheet('Opsomming')
+  sum.columns = [{ header: 'Opsomming', key: 'a', width: 46 }, { header: 'Getal', key: 'b', width: 12 }]
+  const count = (f) => people.filter(f).length
+  sum.addRows([
+    { a: 'Uitnodigings (gesinne / paartjies)', b: invitations.length },
+    { a: 'Uitnodigings wat geantwoord het', b: invitations.filter((i) => i.responded_at).length },
+    { a: 'Uitnodigings wat nog nie geantwoord het nie', b: invitations.filter((i) => !i.responded_at).length },
+    { a: 'Genooide persone', b: people.length },
+    { a: `${EVENTS.church}: Ja`, b: count(({ g }) => g.attending_church === true) },
+    { a: `${EVENTS.church}: Nee`, b: count(({ i, g }) => i.invited_church && i.responded_at && g.attending_church === false) },
+    { a: `${EVENTS.reception}: Ja`, b: count(({ g }) => g.attending_reception === true) },
+    { a: `${EVENTS.reception}: Nee`, b: count(({ i, g }) => i.invited_reception && i.responded_at && g.attending_reception === false) },
+    { a: 'Persone met dieetvereistes', b: count(({ g }) => g.dietary) },
+  ])
+  styleHeader(sum)
+
+  const ws = wb.addWorksheet('Gaste')
+  ws.columns = [
+    { header: 'Gesin / Paartjie', key: 'household', width: 30 },
+    { header: 'Naam en van', key: 'name', width: 28 },
+    { header: 'Kode', key: 'code', width: 10 },
+    { header: 'Geantwoord', key: 'responded', width: 12 },
+    { header: 'Genooi: kerk', key: 'ic', width: 13 },
+    { header: 'Kom kerk', key: 'church', width: 11 },
+    { header: 'Genooi: onthaal', key: 'ir', width: 15 },
+    { header: 'Kom onthaal', key: 'reception', width: 13 },
+    { header: 'Dieet / allergieë', key: 'dietary', width: 30 },
+    { header: 'Kontaknommer', key: 'phone', width: 16 },
+    { header: 'Boodskap', key: 'message', width: 40 },
+    { header: 'Datum geantwoord', key: 'when', width: 18 },
+    { header: 'Persoonlike RSVP-skakel', key: 'link', width: 40 },
+    { header: 'Notas', key: 'notes', width: 30 },
+  ]
+  for (const { i, g } of people) {
+    ws.addRow({
+      household: i.household,
+      name: g.full_name,
+      code: i.code,
+      responded: i.responded_at ? 'Ja' : 'Nee',
+      ic: yn(i.invited_church),
+      church: i.invited_church ? yn(g.attending_church) : '',
+      ir: yn(i.invited_reception),
+      reception: i.invited_reception ? yn(g.attending_reception) : '',
+      dietary: g.dietary || '',
+      phone: i.contact_phone || '',
+      message: i.message || '',
+      when: i.responded_at ? new Date(i.responded_at).toLocaleString('af-ZA') : '',
+      link: rsvpLink(i.code),
+      notes: i.notes || '',
+    })
+  }
+  styleHeader(ws)
+
+  const diet = wb.addWorksheet('Dieet (spysenier)')
+  diet.columns = [
+    { header: 'Naam en van', key: 'n', width: 28 },
+    { header: 'Kerk', key: 'c', width: 8 },
+    { header: 'Onthaal', key: 'r', width: 10 },
+    { header: 'Dieet / allergieë', key: 'd', width: 50 },
+  ]
+  people
+    .filter(({ g }) => g.dietary && (g.attending_church || g.attending_reception))
+    .forEach(({ g }) => diet.addRow({ n: g.full_name, c: yn(g.attending_church), r: yn(g.attending_reception), d: g.dietary }))
+  styleHeader(diet)
+
+  const pending = wb.addWorksheet('Nog nie geantwoord')
+  pending.columns = [
+    { header: 'Gesin / Paartjie', key: 'h', width: 30 },
+    { header: 'Persone', key: 'p', width: 50 },
+    { header: 'Kode', key: 'c', width: 10 },
+    { header: 'Persoonlike RSVP-skakel', key: 'l', width: 40 },
+  ]
+  invitations
+    .filter((i) => !i.responded_at)
+    .forEach((i) => pending.addRow({ h: i.household, p: i.guests.map((g) => g.full_name).join(', '), c: i.code, l: rsvpLink(i.code) }))
+  styleHeader(pending)
+
+  download(await wb.xlsx.writeBuffer(), `Troue-RSVP-${stamp()}.xlsx`)
+}

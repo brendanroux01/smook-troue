@@ -1,0 +1,179 @@
+import { useEffect, useState, useCallback } from 'react'
+import { Link } from 'react-router-dom'
+import * as api from '../lib/api'
+import { DEMO } from '../lib/supabase'
+import Overview from './Overview'
+import Invitations from './Invitations'
+import PhotosAdmin from './PhotosAdmin'
+import SettingsAdmin from './SettingsAdmin'
+import { exportAll } from './excel'
+
+function Login() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      await api.signIn(email.trim(), password)
+    } catch {
+      setError('E-pos of wagwoord is verkeerd.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const reset = async () => {
+    if (!email.trim()) return setError('Tik eers jou e-posadres in.')
+    try {
+      await api.sendPasswordReset(email.trim())
+      setInfo('As hierdie e-pos geregistreer is, kry jy nou ’n skakel om ’n nuwe wagwoord te kies.')
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+  return (
+    <div className="admin-login">
+      <form className="card" onSubmit={submit}>
+        <img src="/img/logo-teal.png" alt="" className="login-logo" />
+        <h1>Admin</h1>
+        {DEMO && <p className="muted small">Demo-modus: enige e-pos en wagwoord werk.</p>}
+        <label className="field">
+          <span>E-pos</span>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+        </label>
+        <label className="field">
+          <span>Wagwoord</span>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required={!DEMO} />
+        </label>
+        {error && <p className="error">{error}</p>}
+        {info && <p className="success">{info}</p>}
+        <button className="btn btn-primary" disabled={busy}>{busy ? 'Meld aan…' : 'Meld aan'}</button>
+        <button type="button" className="link-btn" onClick={reset}>Wagwoord vergeet?</button>
+        <p><Link to="/">Terug na die webwerf</Link></p>
+      </form>
+    </div>
+  )
+}
+
+function NewPassword({ onDone }) {
+  const [pw, setPw] = useState('')
+  const [err, setErr] = useState('')
+  return (
+    <div className="admin-login">
+      <form
+        className="card"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (pw.length < 8) return setErr('Gebruik minstens 8 karakters.')
+          try {
+            await api.updatePassword(pw)
+            onDone()
+          } catch (er) {
+            setErr(er.message)
+          }
+        }}
+      >
+        <h1>Kies ’n wagwoord</h1>
+        <label className="field">
+          <span>Nuwe wagwoord</span>
+          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
+        </label>
+        {err && <p className="error">{err}</p>}
+        <button className="btn btn-primary">Stoor</button>
+      </form>
+    </div>
+  )
+}
+
+const TABS = [
+  ['oorsig', 'Oorsig'],
+  ['gaste', 'Gaste & RSVP'],
+  ['fotos', "Foto's"],
+  ['instellings', 'Instellings'],
+]
+
+export default function Admin() {
+  const [session, setSession] = useState(undefined)
+  const [allowed, setAllowed] = useState(null)
+  const [tab, setTab] = useState('oorsig')
+  const [invitations, setInvitations] = useState(null)
+  const [error, setError] = useState('')
+  const [needsPw, setNeedsPw] = useState(() => /type=(recovery|invite)/.test(window.location.hash))
+
+  useEffect(() => {
+    api.getSession().then(setSession)
+    return api.onAuthChange(setSession)
+  }, [])
+
+  useEffect(() => {
+    if (!session) return setAllowed(null)
+    api.isAdmin().then(setAllowed).catch(() => setAllowed(false))
+  }, [session])
+
+  const reload = useCallback(async () => {
+    try {
+      setInvitations(await api.listInvitations())
+      setError('')
+    } catch (e) {
+      setError(e.message)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (allowed) reload()
+  }, [allowed, reload])
+
+  if (session === undefined) return <div className="admin-login"><p>Laai…</p></div>
+  if (needsPw && session) return <NewPassword onDone={() => { setNeedsPw(false); window.history.replaceState(null, '', '/admin') }} />
+  if (!session) return <Login />
+  if (allowed === false)
+    return (
+      <div className="admin-login">
+        <div className="card">
+          <h1>Geen toegang</h1>
+          <p>Hierdie rekening ({session.user?.email}) het nie admin-toegang nie.</p>
+          <button className="btn btn-outline" onClick={api.signOut}>Meld af</button>
+        </div>
+      </div>
+    )
+  if (allowed === null) return <div className="admin-login"><p>Laai…</p></div>
+
+  return (
+    <div className="admin">
+      <header className="admin-header">
+        <div className="admin-brand">
+          <img src="/img/logo-cream.png" alt="" />
+          <span>Tharina &amp; Jeroen · Admin</span>
+        </div>
+        <nav>
+          {TABS.map(([k, l]) => (
+            <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>
+          ))}
+        </nav>
+        <div className="admin-actions">
+          <button className="btn btn-light btn-small" disabled={!invitations} onClick={() => exportAll(invitations)}>Laai Excel af</button>
+          <Link to="/" className="btn btn-ghost btn-small">Webwerf</Link>
+          <button className="btn btn-ghost btn-small" onClick={api.signOut}>Meld af</button>
+        </div>
+      </header>
+      <main className="admin-main">
+        {DEMO && <p className="demo-note">Demo-modus: veranderinge bly net in hierdie blaaier.</p>}
+        {error && <p className="error">{error}</p>}
+        {!invitations ? (
+          <p>Laai…</p>
+        ) : (
+          <>
+            {tab === 'oorsig' && <Overview invitations={invitations} goTo={setTab} />}
+            {tab === 'gaste' && <Invitations invitations={invitations} reload={reload} />}
+            {tab === 'fotos' && <PhotosAdmin />}
+            {tab === 'instellings' && <SettingsAdmin />}
+          </>
+        )}
+      </main>
+    </div>
+  )
+}
