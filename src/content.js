@@ -87,18 +87,10 @@ export const ACCOMMODATION = [
 
 export const DRESS_CODE = {
   title: 'Formele somerelegansie',
-  intro: 'Ons nooi julle uit om saam met ons hierdie besondere dag in elegante, formele drag te vier.',
-  men: 'Formele pakke met baadjies, dasse, netjiese hemde en formele skoene word vereis.',
-  ladies: [
-    'Formele rokke met bedekte skouers word vereis. Kleurvolle rokke, blompatrone en elegante materiaal word verwelkom.',
-    "Indien jou rok oop skouers het, kan 'n elegante sjaal of bolero tydens die kerkseremonie gedra word.",
-    'Geen broeke of broekpakke nie.',
-  ],
-  hats: [
-    "Dit is 'n besondere tradisie in ons kerk dat dames hoofbedekkings dra. Hoewel dit nie verpligtend is nie, moedig ons julle graag aan om hierdie tradisie saam met ons te vier.",
-    'Dames, hierdie is die ideale geleentheid om daardie mooi hoed uit die kas te haal!',
-  ],
-  tip: "'n Gedeelte van die onthaalarea bestaan uit plaveisel en gruis. Hou dit gerus in gedagte wanneer julle jul skoene kies.",
+  intro: 'Ons sien baie daarna uit om ons huweliksdag saam met julle te vier, en nooi julle hartlik uit om die geleentheid in elegante, formele somerdrag saam met ons te geniet.',
+  ladies: 'Elegante, formele rokke met bedekte skouers word aanbeveel. Mooi kleure, blompatrone en vloeiende materiale sal pragtig by die atmosfeer van die dag pas. Vir dié geleentheid verkies ons rokke eerder as broeke of broekpakke.',
+  men: 'Ons moedig die mans aan om sommer lekker deftig te lyk in formele pakke met baadjies, dasse, netjiese hemde en formele skoene.',
+  closing: "Ons kan nie wag om hierdie pragtige dag vol liefde en vreugde saam met julle te deel nie!",
 }
 
 export const BANK = [
