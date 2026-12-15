@@ -132,33 +132,42 @@ export const CEREMONY = {
     "Ons kerk en sy tradisies lê ons na aan die hart. Vir dié wat ons kerk vir die eerste keer besoek, vertel ons graag 'n bietjie meer oor 'n paar van ons gebruike.",
   ],
   cards: [
-    { icon: 'people', title: 'Sitplekke', text: 'Mans sit links en dames regs.' },
-    { icon: 'heart', title: 'Gebed', text: 'Ons kniel tydens gebed.' },
-    { icon: 'chair', title: 'Ouer gaste', text: 'Laat asseblief die stoele met rugleunings vir hulle oop.' },
-    { icon: 'flower', title: 'Hoede', text: "'n Mooi kerktradisie, heeltemal opsioneel." },
-    { icon: 'phone', title: 'Selfone', text: 'Skakel asseblief jul selfone af.' },
-    { icon: 'camera', title: 'Fotografie', text: 'Ons fotograaf vang die oomblikke vas.' },
-  ],
-  sections: [
     {
+      icon: 'people',
       title: 'Sitplekke',
-      text: [
-        'In ons kerk is dit gebruiklik dat mans en dames apart sit. Soos julle die kerk binnestap, sit die mans aan die linkerkant en die dames aan die regterkant.',
-        'Ons sal dit ook baie waardeer as julle die stoele met rugleunings vir ons ouer gaste oorlaat, sodat hulle die seremonie gemaklik kan geniet.',
-      ],
+      text: 'Mans sit links en dames regs.',
+      more: ['In ons kerk is dit gebruiklik dat mans en dames apart sit. Soos julle die kerk binnestap, sit die mans aan die linkerkant en die dames aan die regterkant.'],
     },
     {
+      icon: 'heart',
       title: 'Gebed',
-      text: ['Tydens gebed kniel ons tradisioneel. Vir dié wat dit fisies moeilik vind, is daar sitplek agter in die kerk, waar julle gemaklik kan bly sit en saam met ons kan bid.'],
+      text: 'Ons kniel tydens gebed.',
+      more: ['Tydens gebed kniel ons tradisioneel. Vir dié wat dit fisies moeilik vind, is daar sitplek agter in die kerk, waar julle gemaklik kan bly sit en saam met ons kan bid.'],
     },
     {
-      title: 'Hoede',
-      text: ["Een van die mooi tradisies in ons kerk is dat dames hoede dra. Enige dame wat graag 'n hoed by haar uitrusting wil dra, is hartlik welkom om dit te doen, maar dit is heeltemal opsioneel."],
+      icon: 'chair',
+      title: 'Ouer gaste',
+      text: 'Stoele met rugleunings is vir hulle.',
+      more: ['Ons sal dit baie waardeer as julle die stoele met rugleunings vir ons ouer gaste oorlaat, sodat hulle die seremonie gemaklik kan geniet.'],
     },
     {
-      title: 'Selfone en fotografie',
-      text: [
-        'Ons nooi julle uit om vir hierdie kort rukkie die wêreld buite die kerk te vergeet en die oomblik ten volle saam met ons te geniet. Skakel asseblief jul selfone voor die seremonie af en laat die foto\'s aan ons professionele fotograaf oor.',
+      icon: 'flower',
+      title: 'Hoede vir dames',
+      text: "'n Mooi kerktradisie, heeltemal opsioneel.",
+      more: ["Een van die mooi tradisies in ons kerk is dat dames hoede dra. Enige dame wat graag 'n hoed by haar uitrusting wil dra, is hartlik welkom om dit te doen, maar dit is heeltemal opsioneel. Die here hoef nie hoede te dra nie."],
+    },
+    {
+      icon: 'phone',
+      title: 'Selfone',
+      text: 'Skakel asseblief jul selfone af.',
+      more: ['Ons nooi julle uit om vir hierdie kort rukkie die wêreld buite die kerk te vergeet en die oomblik ten volle saam met ons te geniet. Skakel asseblief jul selfone voor die seremonie af.'],
+    },
+    {
+      icon: 'camera',
+      title: 'Fotografie',
+      text: 'Ons fotograaf vang die oomblikke vas.',
+      more: [
+        "Laat asseblief die foto's tydens die seremonie aan ons professionele fotograaf oor.",
         "Ná die seremonie is daar volop geleentheid om saam foto's te neem en mooi herinneringe te maak.",
       ],
     },

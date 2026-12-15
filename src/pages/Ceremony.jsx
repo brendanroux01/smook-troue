@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import PageTitle from '../components/PageTitle'
 import { CEREMONY as C } from '../content'
 
@@ -19,6 +21,14 @@ function Icon({ name }) {
 }
 
 export default function Ceremony() {
+  const [open, setOpen] = useState(null)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(null)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   return (
     <>
       <PageTitle kicker={C.kicker} title={C.title}>{C.lead}</PageTitle>
@@ -27,25 +37,31 @@ export default function Ceremony() {
       </section>
       <div className="custom-grid">
         {C.cards.map((c) => (
-          <div key={c.title} className="custom-card">
+          <button key={c.title} type="button" className="custom-card" onClick={() => setOpen(c)}>
             <Icon name={c.icon} />
             <h3>{c.title}</h3>
             <p>{c.text}</p>
-          </div>
+            <span className="custom-more">Meer inligting</span>
+          </button>
         ))}
       </div>
-      <section className="card narrow">
-        {C.sections.map((s) => (
-          <div key={s.title} className="custom-section">
-            <h2>{s.title}</h2>
-            {s.text.map((p) => <p key={p}>{p}</p>)}
-          </div>
-        ))}
-      </section>
       <section className="narrow center closing-block">
         {C.closing.map((p) => <p key={p}>{p}</p>)}
         <p className="signoff closing">{C.signoff}</p>
       </section>
+
+      {open && createPortal(
+        <div className="custom-modal" role="dialog" aria-modal="true" aria-label={open.title} onClick={() => setOpen(null)}>
+          <div className="custom-modal-card" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="custom-close" aria-label="Maak toe" onClick={() => setOpen(null)}>×</button>
+            <Icon name={open.icon} />
+            <h2>{open.title}</h2>
+            {open.more.map((p) => <p key={p}>{p}</p>)}
+            <button type="button" className="btn btn-outline" onClick={() => setOpen(null)}>Maak toe</button>
+          </div>
+        </div>,
+        document.body,
+      )}
     </>
   )
 }
