@@ -49,8 +49,6 @@ export default function Venues() {
             <Row label="Parkering" value={c.parking} />
           </dl>
           <MapsBtn coords={c.coords} label={c.heading} />
-          <h3>Vingerete by die kerk</h3>
-          <p>{c.food}</p>
         </section>
         <section className="card">
           <h2>{r.heading}</h2>
