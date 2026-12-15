@@ -81,6 +81,8 @@ export const ACCOMMODATION = [
     intro: "Vir gaste wat sommer 'n naweek daarvan wil maak.",
     places: [
       { name: 'Vaal River Lodge and Spa', rating: '4.4', reviews: 345, address: '40 Northdene, Vanderbijlpark', contact: '082 883 7505', note: 'Restaurant, spa en rivieruitsig.' },
+      { name: 'Pont de Val', maps: 'https://www.google.com/maps/place/Pont+de+Val/@-26.7698043,27.6804928,17z' },
+      { name: 'Riverside Sun', maps: 'https://www.google.com/maps/place/Riverside+Sun/@-26.7488966,27.8284675,17z' },
     ],
   },
 ]

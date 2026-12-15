@@ -1,7 +1,7 @@
 import PageTitle from '../components/PageTitle'
 import { ACCOMMODATION, ACCOMMODATION_NOTE } from '../content'
 
-const mapsUrl = (p) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}`)}`
+const mapsUrl = (p) => p.maps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}`)}`
 const tel = (n) => `tel:${n.replace(/\s/g, '')}`
 
 function Place({ p }) {
@@ -14,7 +14,7 @@ function Place({ p }) {
         </p>
       )}
       {p.price && <p className="stay-price">{p.price}</p>}
-      <p className="stay-address">{p.address}</p>
+      {p.address && <p className="stay-address">{p.address}</p>}
       {p.note && <p className="stay-note">{p.note}</p>}
       <div className="stay-actions">
         {p.contact && <a className="btn btn-primary btn-small" href={tel(p.contact)}>Bel {p.contact}</a>}
