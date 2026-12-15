@@ -62,7 +62,6 @@ export default function Venues() {
             <Row label="Parkering" value={r.parking} />
           </dl>
           <MapsBtn coords={r.coords} label={r.name} />
-          <p className="note">Wenk: 'n gedeelte van die onthaalarea is plaveisel en gruis, so kies gemaklike skoene.</p>
         </section>
       </div>
     </>
