@@ -15,7 +15,7 @@ export default function DressCode() {
           <p>{D.men}</p>
         </section>
       </div>
-      <p className="center signoff">{D.closing}</p>
+      <p className="center signoff closing">{D.closing}</p>
     </>
   )
 }

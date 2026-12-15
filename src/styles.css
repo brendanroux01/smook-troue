@@ -369,3 +369,4 @@ dl { margin: 0 0 1em; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+.closing { font-size: clamp(1.5rem, 3.4vw, 1.9rem); max-width: 720px; margin: 14px auto 0; line-height: 1.4; }
