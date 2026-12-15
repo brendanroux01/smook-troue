@@ -405,3 +405,4 @@ dl { margin: 0 0 1em; }
 .rsvp-deadline strong { color: var(--gold); }
 .stay-routes { font-size: 0.9rem; color: var(--muted); margin: 4px 0 0; }
 .stay-routes a { color: var(--teal); font-weight: 700; }
+.stay-more { max-width: 620px; margin: 4px auto 0; font-style: italic; }

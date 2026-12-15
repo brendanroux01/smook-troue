@@ -64,6 +64,9 @@ export const ACCOMMODATION_NOTE =
   'Kontak die blyplek direk vir pryse en besprekings. Tik op die roetes om te sien hoe ver elke plek van die kerk en die onthaal af is.'
 
 // Elke blyplek: name, address, note, contact, url, coords, maps (laaste vier opsioneel)
+export const ACCOMMODATION_MORE =
+  'Daar is baie ander mooi blyplekke in Vanderbijlpark en die Vaal-omgewing. Soek gerus self, en kies die plek wat die beste by julle pas.'
+
 export const ACCOMMODATION = [
   {
     group: 'Aanbevole verblyf',

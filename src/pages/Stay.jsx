@@ -1,5 +1,5 @@
 import PageTitle from '../components/PageTitle'
-import { ACCOMMODATION, ACCOMMODATION_NOTE, VENUES } from '../content'
+import { ACCOMMODATION, ACCOMMODATION_MORE, ACCOMMODATION_NOTE, VENUES } from '../content'
 
 const mapsUrl = (p) => p.maps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}`)}`
 const origin = (p) => (p.coords ? p.coords.join(',') : `${p.name}, ${p.address}`)
@@ -44,6 +44,7 @@ export default function Stay() {
           </div>
         </section>
       ))}
+      <p className="center muted stay-more">{ACCOMMODATION_MORE}</p>
     </>
   )
 }
