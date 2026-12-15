@@ -3,7 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import PageTitle from '../components/PageTitle'
 import { getInvitation, submitRsvp } from '../lib/api'
 import { normCode } from '../lib/codes'
-import { fmtDate } from '../lib/useSettings'
+import { fmtDate, useSettings } from '../lib/useSettings'
 import { EVENTS, WEDDING } from '../content'
 
 function YesNo({ name, value, onChange, label }) {
@@ -22,6 +22,7 @@ function YesNo({ name, value, onChange, label }) {
 
 function CodeForm({ initial, error, busy, onSubmit }) {
   const [code, setCode] = useState(initial || '')
+  const settings = useSettings()
   return (
     <form
       className="card narrow center"
@@ -31,6 +32,9 @@ function CodeForm({ initial, error, busy, onSubmit }) {
       }}
     >
       <p>Tik die persoonlike kode op julle uitnodiging in.</p>
+      {settings && (
+        <p className="rsvp-deadline">Bevestig asseblief voor <strong>{fmtDate(settings.rsvp_deadline)}</strong></p>
+      )}
       <label className="sr-only" htmlFor="code">Uitnodigingskode</label>
       <input
         id="code"

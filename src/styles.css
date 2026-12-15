@@ -402,3 +402,5 @@ dl { margin: 0 0 1em; }
 .custom-modal-card .btn { margin-top: 6px; }
 .custom-close { position: absolute; top: 10px; right: 14px; border: none; background: none; font-size: 1.8rem; line-height: 1; color: var(--muted); cursor: pointer; }
 .closing-block { max-width: 640px; margin: 10px auto 0; }
+.rsvp-deadline { color: var(--teal); margin-top: -4px; }
+.rsvp-deadline strong { color: var(--gold); }
