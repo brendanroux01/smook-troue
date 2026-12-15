@@ -14,7 +14,7 @@ export default function Layout() {
 
   // Sagte "fade-up" vir kaarte en blokke soos hulle in sig kom
   useEffect(() => {
-    const SEL = '.content .card, .content .quick-link, .content .timeline li, .content .inspo, .content .couple-photo, .content .gallery-item, .content .stay-card'
+    const SEL = '.content .card, .content .quick-link, .content .timeline li, .content .inspo, .content .couple-photo, .content .gallery-item, .content .stay-card, .content .custom-card'
     const seen = new WeakSet()
     let raf = 0
     const check = () => {

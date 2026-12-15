@@ -6,6 +6,7 @@ import Program from './pages/Program'
 import Venues from './pages/Venues'
 import Stay from './pages/Stay'
 import DressCode from './pages/DressCode'
+import Ceremony from './pages/Ceremony'
 import Gifts from './pages/Gifts'
 import Photos from './pages/Photos'
 import Upload from './pages/Upload'
@@ -30,6 +31,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="die-troudag" element={<Program />} />
+        <Route path="seremonie" element={<Ceremony />} />
         <Route path="aanwysings" element={<Venues />} />
         <Route path="verblyf" element={<Stay />} />
         <Route path="dragkode" element={<DressCode />} />

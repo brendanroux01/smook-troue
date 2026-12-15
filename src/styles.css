@@ -370,3 +370,16 @@ dl { margin: 0 0 1em; }
   .reveal { opacity: 1; transform: none; }
 }
 .closing { font-size: clamp(1.5rem, 3.4vw, 1.9rem); max-width: 720px; margin: 14px auto 0; line-height: 1.4; }
+
+/* ---------- Seremonie ---------- */
+.custom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 860px; margin: 0 auto 26px; }
+@media (max-width: 760px) { .custom-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+.custom-card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px 16px; text-align: center; color: var(--teal); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.custom-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(31, 77, 71, 0.1); }
+.custom-card svg { margin: 0 auto 8px; display: block; }
+.custom-card h3 { margin: 0 0 6px; font-size: 1.35rem; }
+.custom-card p { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+.custom-section + .custom-section { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 8px; }
+.custom-section h2 { font-size: 1.6rem; margin-bottom: 0.3em; }
+.closing-block { max-width: 640px; margin: 10px auto 0; }
+.narrow.center.closing-block p { margin-left: auto; margin-right: auto; }

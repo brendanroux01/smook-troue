@@ -123,9 +123,56 @@ export const FAQ = [
   { q: 'Teen wanneer moet ek RSVP?', a: 'deadline' },
 ]
 
+export const CEREMONY = {
+  kicker: 'Met respek en liefde',
+  title: 'Ons kerk en sy tradisies',
+  lead: "'n Paar besondere gebruike wat vir ons kosbaar is.",
+  intro: [
+    "Dit is vir ons 'n groot voorreg om hierdie kosbare en heilige oomblik saam met julle te beleef. Ons is so dankbaar dat die mense wat ons liefhet, om ons sal wees wanneer ons voor die Here aan mekaar trou belowe.",
+    "Ons kerk en sy tradisies lê ons na aan die hart. Vir dié wat ons kerk vir die eerste keer besoek, vertel ons graag 'n bietjie meer oor 'n paar van ons gebruike.",
+  ],
+  cards: [
+    { icon: 'people', title: 'Sitplekke', text: 'Mans sit links en dames regs.' },
+    { icon: 'heart', title: 'Gebed', text: 'Ons kniel tydens gebed.' },
+    { icon: 'chair', title: 'Ouer gaste', text: 'Laat asseblief die stoele met rugleunings vir hulle oop.' },
+    { icon: 'flower', title: 'Hoede', text: "'n Mooi kerktradisie, heeltemal opsioneel." },
+    { icon: 'phone', title: 'Selfone', text: 'Skakel asseblief jul selfone af.' },
+    { icon: 'camera', title: 'Fotografie', text: 'Ons fotograaf vang die oomblikke vas.' },
+  ],
+  sections: [
+    {
+      title: 'Sitplekke',
+      text: [
+        'In ons kerk is dit gebruiklik dat mans en dames apart sit. Soos julle die kerk binnestap, sit die mans aan die linkerkant en die dames aan die regterkant.',
+        'Ons sal dit ook baie waardeer as julle die stoele met rugleunings vir ons ouer gaste oorlaat, sodat hulle die seremonie gemaklik kan geniet.',
+      ],
+    },
+    {
+      title: 'Gebed',
+      text: ['Tydens gebed kniel ons tradisioneel. Vir dié wat dit fisies moeilik vind, is daar sitplek agter in die kerk, waar julle gemaklik kan bly sit en saam met ons kan bid.'],
+    },
+    {
+      title: 'Hoede',
+      text: ["Een van die mooi tradisies in ons kerk is dat dames hoede dra. Enige dame wat graag 'n hoed by haar uitrusting wil dra, is hartlik welkom om dit te doen, maar dit is heeltemal opsioneel."],
+    },
+    {
+      title: 'Selfone en fotografie',
+      text: [
+        'Ons nooi julle uit om vir hierdie kort rukkie die wêreld buite die kerk te vergeet en die oomblik ten volle saam met ons te geniet. Skakel asseblief jul selfone voor die seremonie af en laat die foto\'s aan ons professionele fotograaf oor.',
+        "Ná die seremonie is daar volop geleentheid om saam foto's te neem en mooi herinneringe te maak.",
+      ],
+    },
+  ],
+  closing: [
+    'Dankie dat julle met soveel liefde en begrip hierdie deel van ons lewe saam met ons kom vier. Mag julle net so welkom voel in ons kerk as wat julle in ons harte is.',
+  ],
+  signoff: 'Ons sien met groot vreugde uit na ons troudag saam met julle!',
+}
+
 export const NAV = [
   { to: '/', label: 'Tuisblad' },
   { to: '/die-troudag', label: 'Die troudag' },
+  { to: '/seremonie', label: 'Seremonie' },
   { to: '/aanwysings', label: 'Aanwysings' },
   { to: '/dragkode', label: 'Dragkode' },
   { to: '/verblyf', label: 'Verblyf' },
