@@ -404,3 +404,5 @@ dl { margin: 0 0 1em; }
 .closing-block { max-width: 640px; margin: 10px auto 0; }
 .rsvp-deadline { color: var(--teal); margin-top: -4px; }
 .rsvp-deadline strong { color: var(--gold); }
+.stay-routes { font-size: 0.9rem; color: var(--muted); margin: 4px 0 10px; }
+.stay-routes a { color: var(--teal); font-weight: 700; }

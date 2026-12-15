@@ -81,8 +81,8 @@ export const ACCOMMODATION = [
     intro: "Vir gaste wat sommer 'n naweek daarvan wil maak.",
     places: [
       { name: 'Vaal River Lodge and Spa', rating: '4.4', reviews: 345, address: '40 Northdene, Vanderbijlpark', contact: '082 883 7505', note: 'Restaurant, spa en rivieruitsig.' },
-      { name: 'Pont de Val', maps: 'https://www.google.com/maps/place/Pont+de+Val/@-26.7698043,27.6804928,17z' },
-      { name: 'Riverside Sun', maps: 'https://www.google.com/maps/place/Riverside+Sun/@-26.7488966,27.8284675,17z' },
+      { name: 'Pont de Val', address: '1, 9585 Vaal River Rd, Sasolburg', contact: '016 004 0019', url: 'https://pontdeval.co.za', note: 'Inklok 15:00, uitklok 11:00.', coords: [-26.7698043, 27.6804928], maps: 'https://www.google.com/maps/place/Pont+de+Val/@-26.7698043,27.6804928,17z' },
+      { name: 'Riverside Sun', address: 'H/v Wenning- en Emfulenirylaan, SW5, Vanderbijlpark, 1900', contact: '016 982 7300', url: 'https://www.southernsun.com', note: 'Inklok 14:00, uitklok 11:00.', coords: [-26.7488966, 27.8284675], maps: 'https://www.google.com/maps/place/Riverside+Sun/@-26.7488966,27.8284675,17z' },
     ],
   },
 ]
