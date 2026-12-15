@@ -292,16 +292,14 @@ dl { margin: 0 0 1em; }
 .stay-group { margin-bottom: 30px; }
 .stay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
 .stay-card { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--sage); border-radius: var(--radius); padding: 20px 22px; display: flex; flex-direction: column; }
-.stay-card:nth-child(3n+2) { border-top-color: var(--coral); }
-.stay-card:nth-child(3n+3) { border-top-color: var(--blush); }
 .stay-card h3 { margin: 0 0 4px; font-size: 1.45rem; }
 .stay-card p { margin: 0 0 6px; }
-.stay-rating { color: var(--muted); font-size: 0.92rem; }
 .stars { color: var(--mustard); }
-.stay-price { font-weight: 700; color: var(--teal-2); }
-.stay-address { color: var(--muted); font-size: 0.95rem; }
-.stay-note { font-style: italic; font-family: var(--serif); font-size: 1.1rem; }
-.stay-actions { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.stay-address { color: var(--muted); font-size: 0.95rem; min-height: 2.9em; }
+.stay-note { font-style: italic; font-family: var(--serif); font-size: 1.1rem; min-height: 2.8em; }
+.stay-actions { margin-top: auto; padding-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stay-actions .btn { width: 100%; text-align: center; }
+.stay-actions .btn:first-child { grid-column: 1 / -1; }
 .bank { display: grid; gap: 8px; max-width: 360px; margin: 0 auto; text-align: left; }
 .bank div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid rgba(0,0,0,.08); padding-bottom: 6px; }
 .bank dt { color: var(--muted); }
@@ -404,5 +402,5 @@ dl { margin: 0 0 1em; }
 .closing-block { max-width: 640px; margin: 10px auto 0; }
 .rsvp-deadline { color: var(--teal); margin-top: -4px; }
 .rsvp-deadline strong { color: var(--gold); }
-.stay-routes { font-size: 0.9rem; color: var(--muted); margin: 4px 0 10px; }
+.stay-routes { font-size: 0.9rem; color: var(--muted); margin: 4px 0 0; }
 .stay-routes a { color: var(--teal); font-weight: 700; }
