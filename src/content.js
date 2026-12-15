@@ -83,6 +83,7 @@ export const ACCOMMODATION = [
       { name: 'Vaal River Lodge and Spa', address: '40 Northdene, Vanderbijlpark', contact: '082 883 7505', note: 'Restaurant, spa en rivieruitsig.' },
       { name: 'Pont de Val', address: '1, 9585 Vaal River Rd, Sasolburg', contact: '016 004 0019', url: 'https://pontdeval.co.za', note: 'Inklok 15:00, uitklok 11:00.', coords: [-26.7698043, 27.6804928], maps: 'https://www.google.com/maps/place/Pont+de+Val/@-26.7698043,27.6804928,17z' },
       { name: 'Riverside Sun', address: 'H/v Wenning- en Emfulenirylaan, SW5, Vanderbijlpark, 1900', contact: '016 982 7300', url: 'https://www.southernsun.com', note: 'Inklok 14:00, uitklok 11:00.', coords: [-26.7488966, 27.8284675], maps: 'https://www.google.com/maps/place/Riverside+Sun/@-26.7488966,27.8284675,17z' },
+      { name: 'The Waterfront Country Lodge', address: 'Valerielaan, Vaalview AH, Vanderbijlpark, 1911', contact: '016 987 3434', note: 'Inklok 14:00, uitklok 11:00.', coords: [-26.7570487, 27.7285008], maps: 'https://www.google.com/maps/place/The+Waterfront+Country+Lodge/@-26.7570487,27.7285008,17z' },
     ],
   },
 ]
