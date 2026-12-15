@@ -66,21 +66,9 @@ export const ACCOMMODATION_NOTE =
 // Elke blyplek: name, address, note, contact, url, coords, maps (laaste vier opsioneel)
 export const ACCOMMODATION = [
   {
-    group: 'Aanbevole gastehuise',
+    group: 'Aanbevole verblyf',
     places: [
-      { name: 'Amadeus Guesthouse', address: '8 Mozartstraat, SW5, Vanderbijlpark', url: 'https://www.lekkeslaap.co.za/akkommodasie/amadeus-guesthouse', note: 'Gewilde gastehuis met goeie resensies.' },
-      { name: 'La Vita Dreams Guesthouse', address: '3 Mozartstraat, SW5, Vanderbijlpark', contact: '076 505 7358', url: 'https://www.lekkeslaap.co.za/akkommodasie/la-vita-dreams-guesthouse', note: 'Ook geskik vir gesinne met kinders.' },
       { name: 'Aark Guest Lodge', address: '7 Groendoringstraat, SE3, Vanderbijlpark', contact: '082 558 9086', note: '17 slaapkamers, ideaal vir groepe.' },
-      { name: 'Asante Guest House', address: '3 Groendoringstraat, SE3, Vanderbijlpark', contact: '082 410 1808', note: '8 slaapkamers, ontbyt ingesluit.' },
-      { name: 'Huis Afrika', address: '32 Offenbachstraat, SW5, Vanderbijlpark', contact: '083 402 1960', note: 'Bekostigbare opsie in SW5.' },
-      { name: 'Mall Guesthouse', address: '4 Herman Ecksteinstraat, SW2, Vanderbijlpark', contact: '082 856 3032', note: 'Meer begrotingsvriendelik.' },
-    ],
-  },
-  {
-    group: 'Verblyf langs die rivier',
-    intro: "Vir gaste wat sommer 'n naweek daarvan wil maak.",
-    places: [
-      { name: 'Vaal River Lodge and Spa', address: '40 Northdene, Vanderbijlpark', contact: '082 883 7505', note: 'Restaurant, spa en rivieruitsig.' },
       { name: 'Pont de Val', address: '1, 9585 Vaal River Rd, Sasolburg', contact: '016 004 0019', url: 'https://pontdeval.co.za', note: 'Inklok 15:00, uitklok 11:00.', coords: [-26.7698043, 27.6804928], maps: 'https://www.google.com/maps/place/Pont+de+Val/@-26.7698043,27.6804928,17z' },
       { name: 'Riverside Sun', address: 'H/v Wenning- en Emfulenirylaan, SW5, Vanderbijlpark, 1900', contact: '016 982 7300', url: 'https://www.southernsun.com', note: 'Inklok 14:00, uitklok 11:00.', coords: [-26.7488966, 27.8284675], maps: 'https://www.google.com/maps/place/Riverside+Sun/@-26.7488966,27.8284675,17z' },
       { name: 'The Waterfront Country Lodge', address: 'Valerielaan, Vaalview AH, Vanderbijlpark, 1911', contact: '016 987 3434', note: 'Inklok 14:00, uitklok 11:00.', coords: [-26.7570487, 27.7285008], maps: 'https://www.google.com/maps/place/The+Waterfront+Country+Lodge/@-26.7570487,27.7285008,17z' },
