@@ -15,7 +15,6 @@ export default function Overview({ invitations, goTo }) {
   const pending = invitations.filter((i) => !i.responded_at)
   const cnt = (f) => people.filter(f).length
   const pct = invitations.length ? Math.round((responded.length / invitations.length) * 100) : 0
-  const diets = people.filter(({ g }) => g.dietary && (g.attending_church || g.attending_reception))
   const messages = responded.filter((i) => i.message).sort((a, b) => b.responded_at.localeCompare(a.responded_at))
 
   return (
@@ -67,18 +66,6 @@ export default function Overview({ invitations, goTo }) {
             </ul>
           ) : (
             <p className="muted">Almal het geantwoord!</p>
-          )}
-        </section>
-        <section className="admin-card">
-          <h2>Dieetvereistes ({diets.length})</h2>
-          {diets.length ? (
-            <ul className="plain-list">
-              {diets.map(({ g }) => (
-                <li key={g.id}><strong>{g.full_name}:</strong> {g.dietary}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Nog geen.</p>
           )}
         </section>
       </div>

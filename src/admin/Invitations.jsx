@@ -63,7 +63,7 @@ function Editor({ inv, existingCodes, onClose, onSaved }) {
         <h3>Persone</h3>
         <table className="edit-guests">
           <thead>
-            <tr><th>Naam en van</th><th>Kerk</th><th>Onthaal</th><th>Dieet</th><th /></tr>
+            <tr><th>Naam en van</th><th>Kerk</th><th>Onthaal</th><th /></tr>
           </thead>
           <tbody>
             {f.guests.map((g, i) => (
@@ -79,7 +79,6 @@ function Editor({ inv, existingCodes, onClose, onSaved }) {
                     <option value="">?</option><option value="ja">Ja</option><option value="nee">Nee</option>
                   </select>
                 </td>
-                <td><input value={g.dietary || ''} onChange={(e) => setG(i, { dietary: e.target.value })} /></td>
                 <td>
                   <button type="button" className="icon-btn" title="Verwyder" onClick={() => set({ guests: f.guests.filter((_, j) => j !== i) })}>×</button>
                 </td>
@@ -250,7 +249,6 @@ export default function Invitations({ invitations, reload }) {
                 <th>Persoon</th>
                 <th>Kerk</th>
                 <th>Onthaal</th>
-                <th>Dieet</th>
                 <th>Kode</th>
                 <th>Status</th>
                 <th />
@@ -270,7 +268,6 @@ export default function Invitations({ invitations, reload }) {
                     <td>{g.full_name}</td>
                     <td>{mark(inv.invited_church, g.attending_church)}</td>
                     <td>{mark(inv.invited_reception, g.attending_reception)}</td>
-                    <td className="small">{g.dietary}</td>
                     {gi === 0 && (
                       <>
                         <td rowSpan={inv.guests.length}><code>{inv.code}</code></td>

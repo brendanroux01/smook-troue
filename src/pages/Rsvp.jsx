@@ -155,7 +155,6 @@ export default function Rsvp() {
                 <tr key={g.id}>
                   <td>
                     {g.full_name}
-                    {g.dietary && <small className="block muted">{g.dietary}</small>}
                   </td>
                   {inv.invited_church && <td>{g.attending_church ? 'Ja' : 'Nee'}</td>}
                   {inv.invited_reception && <td>{g.attending_reception ? 'Ja' : 'Nee'}</td>}
@@ -200,10 +199,6 @@ export default function Rsvp() {
             {inv.invited_reception && (
               <YesNo name={`r${i}`} label={EVENTS.reception} value={g.attending_reception} onChange={(v) => setG(i, { attending_reception: v })} />
             )}
-            <label className="field">
-              <span>Voedselallergieë of dieetvereistes</span>
-              <input value={g.dietary} onChange={(e) => setG(i, { dietary: e.target.value })} placeholder="bv. vegetaries, neutallergie (laat leeg as geen)" maxLength={500} />
-            </label>
           </section>
         ))}
         <section className="card">

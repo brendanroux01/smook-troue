@@ -148,7 +148,6 @@ export async function exportAll(invitations) {
     { a: `${EVENTS.church}: Nee`, b: count(({ i, g }) => i.invited_church && i.responded_at && g.attending_church === false) },
     { a: `${EVENTS.reception}: Ja`, b: count(({ g }) => g.attending_reception === true) },
     { a: `${EVENTS.reception}: Nee`, b: count(({ i, g }) => i.invited_reception && i.responded_at && g.attending_reception === false) },
-    { a: 'Persone met dieetvereistes', b: count(({ g }) => g.dietary) },
   ])
   styleHeader(sum)
 
@@ -162,7 +161,6 @@ export async function exportAll(invitations) {
     { header: 'Kom kerk', key: 'church', width: 11 },
     { header: 'Genooi: onthaal', key: 'ir', width: 15 },
     { header: 'Kom onthaal', key: 'reception', width: 13 },
-    { header: 'Dieet / allergieë', key: 'dietary', width: 30 },
     { header: 'Kontaknommer', key: 'phone', width: 16 },
     { header: 'Boodskap', key: 'message', width: 40 },
     { header: 'Datum geantwoord', key: 'when', width: 18 },
@@ -179,7 +177,6 @@ export async function exportAll(invitations) {
       church: i.invited_church ? yn(g.attending_church) : '',
       ir: yn(i.invited_reception),
       reception: i.invited_reception ? yn(g.attending_reception) : '',
-      dietary: g.dietary || '',
       phone: i.contact_phone || '',
       message: i.message || '',
       when: i.responded_at ? new Date(i.responded_at).toLocaleString('af-ZA') : '',
@@ -188,18 +185,6 @@ export async function exportAll(invitations) {
     })
   }
   styleHeader(ws)
-
-  const diet = wb.addWorksheet('Dieet (spysenier)')
-  diet.columns = [
-    { header: 'Naam en van', key: 'n', width: 28 },
-    { header: 'Kerk', key: 'c', width: 8 },
-    { header: 'Onthaal', key: 'r', width: 10 },
-    { header: 'Dieet / allergieë', key: 'd', width: 50 },
-  ]
-  people
-    .filter(({ g }) => g.dietary && (g.attending_church || g.attending_reception))
-    .forEach(({ g }) => diet.addRow({ n: g.full_name, c: yn(g.attending_church), r: yn(g.attending_reception), d: g.dietary }))
-  styleHeader(diet)
 
   const pending = wb.addWorksheet('Nog nie geantwoord')
   pending.columns = [
