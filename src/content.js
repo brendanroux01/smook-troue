@@ -34,7 +34,7 @@ export const PROGRAM = [
   { time: "Ná die foto's", title: 'Gesellige kuier by die kerk' },
   { time: '15:30', title: "Bruidspaar vertrek vir foto's" },
   { time: '16:30', title: 'Gaste vertrek na die onthaal', break: true },
-  { time: '18:00', title: 'Onthaal en spitbraai by die plot' },
+  { time: '17:00', title: 'Onthaal en spitbraai by die plot' },
   { time: 'Aand', title: 'Nagereg, musiek en kuier' },
 ]
 
@@ -53,7 +53,7 @@ export const VENUES = {
     name: 'Van Zyl Drilling perseel',
     address: '22 R42, Noordloch Agricultural Holdings, Emfuleni, 1931',
     coords: [-26.732931, 27.720493],
-    time: 'Onthaal begin 18:00',
+    time: 'Onthaal begin 17:00',
     directions: TBC,
     parking: TBC,
   },
@@ -106,7 +106,7 @@ export const CONTACT = {
 }
 
 export const FAQ = [
-  { q: 'Hoe laat begin die troue?', a: 'Die kerkseremonie begin om 11:00. Kom asseblief teen 10:30 aan. Die aandonthaal by die plot begin om 18:00.', link: '/die-troudag' },
+  { q: 'Hoe laat begin die troue?', a: 'Die kerkseremonie begin om 11:00. Kom asseblief teen 10:30 aan. Die aandonthaal by die plot begin om 17:00.', link: '/die-troudag' },
   { q: 'Mag ek iemand saambring?', a: 'Slegs persone soos per uitnodiging.' },
   { q: 'Is kinders welkom?', a: 'Soos per persoonlike uitnodiging.' },
   { q: 'Waar kan ek parkeer?', a: 'Aanwysings word voorsien. Sien die bladsy Aanwysings.', link: '/aanwysings' },
