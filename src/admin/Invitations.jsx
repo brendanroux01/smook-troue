@@ -7,8 +7,28 @@ import { WEDDING } from '../content'
 const mark = (invited, v) => (!invited ? <span className="pill pill-muted">–</span> : v === true ? <span className="pill pill-yes">Ja</span> : v === false ? <span className="pill pill-no">Nee</span> : <span className="pill pill-wait">?</span>)
 
 function waText(inv) {
+  const site = window.location.origin
   return encodeURIComponent(
-    `Hallo ${inv.household}! ${WEDDING.bride} en ${WEDDING.groom} trou op ${WEDDING.dateLabel}. Bevestig asseblief julle bywoning hier: ${rsvpLink(inv.code)} (kode ${inv.code})`,
+    [
+      `Liewe ${inv.household},`,
+      '',
+      'Met groot vreugde nooi ons julle uit na ons troue! 💍',
+      '',
+      `📅 Saterdag, ${WEDDING.dateLabel}`,
+      `⛪ Kerkseremonie om ${WEDDING.ceremonyTime} (aankoms ${WEDDING.arrivalTime})`,
+      '',
+      'Al die inligting oor die dag, soos die program, aanwysings, dragkode en verblyf, is op ons webwerf:',
+      site,
+      '',
+      'Bevestig asseblief julle bywoning met julle persoonlike kode:',
+      `🔑 Kode: ${inv.code}`,
+      `👉 ${rsvpLink(inv.code)}`,
+      '',
+      'Ons kan nie wag om hierdie spesiale dag saam met julle te vier nie!',
+      '',
+      'Liefde,',
+      `${WEDDING.bride} & ${WEDDING.groom}`,
+    ].join('\n'),
   )
 }
 
