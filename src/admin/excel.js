@@ -40,6 +40,8 @@ export async function downloadTemplate() {
     { h: 'Familie Botha', n: 'Marie Botha', c: 'Ja', r: 'Ja' },
     { h: 'Oom Piet en Tannie Sannie', n: 'Piet du Toit', c: 'Ja', r: 'Nee', x: 'Net kerk' },
     { h: 'Oom Piet en Tannie Sannie', n: 'Sannie du Toit', c: 'Ja', r: 'Nee' },
+    { h: 'Neef Kobus', n: 'Kobus Smit', c: 'Ja', r: 'Ja' },
+    { h: 'Neef Kobus', n: 'Metgesel', c: 'Ja', r: 'Ja', x: 'Naam onbekend' },
   ])
   styleHeader(ws)
   const help = wb.addWorksheet('Hoe om te gebruik')
@@ -48,6 +50,7 @@ export async function downloadTemplate() {
     'Een ry per persoon. Persone met dieselfde "Gesin / Paartjie" kry saam een uitnodigingskode.',
     'Kerk en Onthaal: is hierdie gesin na die kerkseremonie en/of die aandonthaal by die plot genooi? Leeg beteken Ja.',
     'Kode: laat leeg, dan maak die stelsel self ’n unieke kode.',
+    'Ken julle nie die metgesel se naam nie? Tik net "Metgesel" as naam. Die gas vul dan self die naam in wanneer hulle RSVP.',
     'Vee die voorbeeldrye uit voordat julle invoer.',
   ].forEach((t) => help.addRow([t]))
   download(await wb.xlsx.writeBuffer(), 'Gastelys-templaat.xlsx')

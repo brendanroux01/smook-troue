@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import PageTitle from '../components/PageTitle'
 import { getInvitation, submitRsvp } from '../lib/api'
-import { normCode } from '../lib/codes'
+import { normCode, COMPANION } from '../lib/codes'
 import { fmtDate, useSettings } from '../lib/useSettings'
 import { EVENTS, WEDDING } from '../content'
 
@@ -76,7 +76,7 @@ export default function Rsvp() {
         return
       }
       setInv(data)
-      setGuests(data.guests.map((g) => ({ ...g, dietary: g.dietary || '' })))
+      setGuests(data.guests.map((g) => ({ ...g, name_input: g.is_companion && g.full_name !== COMPANION ? g.full_name : '' })))
       setPhone(data.contact_phone || '')
       setMessage(data.message || '')
       setEditing(!data.responded_at)
@@ -104,6 +104,8 @@ export default function Rsvp() {
       (g) => (inv.invited_church && g.attending_church == null) || (inv.invited_reception && g.attending_reception == null),
     )
     if (missing) return setError('Antwoord asseblief Ja of Nee vir elke persoon.')
+    const noName = guests.some((g) => g.is_companion && (g.attending_church || g.attending_reception) && !g.name_input.trim())
+    if (noName) return setError('Vul asseblief jou metgesel se naam en van in.')
     if (!phone.trim()) return setError("Gee asseblief 'n kontaknommer.")
     setBusy(true)
     try {
@@ -192,7 +194,17 @@ export default function Rsvp() {
       <form className="rsvp-form" onSubmit={submit}>
         {guests.map((g, i) => (
           <section key={g.id} className="card guest-card">
-            <h2>{g.full_name}</h2>
+            {g.is_companion ? (
+              <>
+                <h2>Jou metgesel</h2>
+                <label className="field">
+                  <span>Naam en van van jou metgesel</span>
+                  <input value={g.name_input} onChange={(e) => setG(i, { name_input: e.target.value })} placeholder="Naam en van" maxLength={100} autoComplete="off" />
+                </label>
+              </>
+            ) : (
+              <h2>{g.full_name}</h2>
+            )}
             {inv.invited_church && (
               <YesNo name={`c${i}`} label={EVENTS.church} value={g.attending_church} onChange={(v) => setG(i, { attending_church: v })} />
             )}

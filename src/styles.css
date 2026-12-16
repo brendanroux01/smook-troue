@@ -406,3 +406,4 @@ dl { margin: 0 0 1em; }
 .stay-routes { font-size: 0.9rem; color: var(--muted); margin: 4px 0 0; }
 .stay-routes a { color: var(--teal); font-weight: 700; }
 .stay-more { max-width: 620px; margin: 4px auto 0; font-style: italic; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #e8efe9; color: var(--teal); font-size: 0.72rem; }

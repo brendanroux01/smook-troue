@@ -1,19 +1,20 @@
 // Demo-modus: alles word net in die blaaier (localStorage) gestoor, vir toetsing sonder Supabase.
-const KEY = 'smook-demo-v1'
+const KEY = 'smook-demo-v2'
 const uid = () => crypto.randomUUID()
 
 function seed() {
   const mk = (code, household, names, extra = {}) => ({
     id: uid(), code, household, invited_church: true, invited_reception: true,
     contact_phone: null, message: null, responded_at: null, notes: null, ...extra,
-    guests: names.map((n, i) => ({ id: uid(), full_name: n, position: i, attending_church: null, attending_reception: null, dietary: null })),
+    guests: names.map((n, i) => ({ id: uid(), full_name: n, is_companion: n === 'Metgesel', position: i, attending_church: null, attending_reception: null, dietary: null })),
   })
   const a = mk('DEMO24', 'Familie Botha', ['Jan Botha', 'Marie Botha'])
   const b = mk('ROUX77', 'Brendan Roux', ['Brendan Roux'])
+  const d = mk('NEEF88', 'Neef Kobus', ['Kobus Smit', 'Metgesel'])
   const c = mk('KERK55', 'Oom Piet en Tannie Sannie', ['Piet du Toit', 'Sannie du Toit'], { invited_reception: false })
   b.responded_at = new Date().toISOString(); b.contact_phone = '082 123 4567'
   b.guests[0].attending_church = true; b.guests[0].attending_reception = true; b.guests[0].dietary = 'Geen vark nie'
-  return { settings: { rsvp_deadline: '2027-01-15', photo_upload_opens_at: '2026-12-01T00:00:00+02:00' }, invitations: [a, b, c], photos: [], session: null }
+  return { settings: { rsvp_deadline: '2027-01-15', photo_upload_opens_at: '2026-12-01T00:00:00+02:00' }, invitations: [a, b, c, d], photos: [], session: null }
 }
 
 const save = (db) => localStorage.setItem(KEY, JSON.stringify(db))
@@ -31,7 +32,7 @@ function pub(inv, db) {
   return {
     code: inv.code, household: inv.household, invited_church: inv.invited_church, invited_reception: inv.invited_reception,
     contact_phone: inv.contact_phone, message: inv.message, responded_at: inv.responded_at, rsvp_deadline: db.settings.rsvp_deadline,
-    guests: inv.guests.map(({ id, full_name, attending_church, attending_reception, dietary }) => ({ id, full_name, attending_church, attending_reception, dietary })),
+    guests: inv.guests.map(({ id, full_name, is_companion, attending_church, attending_reception }) => ({ id, full_name, is_companion: !!is_companion, attending_church, attending_reception })),
   }
 }
 
@@ -48,7 +49,7 @@ export async function submitRsvp(code, guests, phone, message) {
     const t = inv.guests.find((x) => x.id === g.id); if (!t) continue
     t.attending_church = inv.invited_church ? g.attending_church : false
     t.attending_reception = inv.invited_reception ? g.attending_reception : false
-    t.dietary = g.dietary?.trim() || null
+    if (t.is_companion && g.full_name?.trim()) t.full_name = g.full_name.trim()
   }
   inv.contact_phone = phone.trim(); inv.message = message?.trim() || null; inv.responded_at = new Date().toISOString()
   save(db); return pub(inv, db)
@@ -75,7 +76,7 @@ export const listInvitations = async () => clone(load().invitations).sort((a, b)
 
 export async function saveInvitation(inv) {
   const db = load()
-  const row = { ...clone(inv), guests: inv.guests.filter((g) => g.full_name.trim()).map((g, i) => ({ attending_church: null, attending_reception: null, dietary: null, ...g, id: g.id || uid(), position: i })) }
+  const row = { ...clone(inv), guests: inv.guests.filter((g) => g.full_name.trim() || g.is_companion).map((g, i) => ({ attending_church: null, attending_reception: null, dietary: null, ...g, full_name: g.full_name.trim() || 'Metgesel', is_companion: !!g.is_companion, id: g.id || uid(), position: i })) }
   if (db.invitations.some((i) => i.code === row.code && i.id !== row.id)) throw new Error('Hierdie kode bestaan reeds')
   if (row.id) db.invitations = db.invitations.map((i) => (i.id === row.id ? { ...i, ...row } : i))
   else db.invitations.push({ ...row, id: uid() })
@@ -89,7 +90,7 @@ export async function importInvitations(list) {
   for (const i of list) {
     db.invitations.push({ id: uid(), code: i.code, household: i.household, invited_church: i.invited_church, invited_reception: i.invited_reception,
       notes: i.notes || null, contact_phone: null, message: null, responded_at: null,
-      guests: i.guests.map((n, p) => ({ id: uid(), full_name: n, position: p, attending_church: null, attending_reception: null, dietary: null })) })
+      guests: i.guests.map((n, p) => ({ id: uid(), full_name: /^(metgesel|\+\s*1|vennoot|partner)\b/i.test(n) ? 'Metgesel' : n, is_companion: /^(metgesel|\+\s*1|vennoot|partner)\b/i.test(n), position: p, attending_church: null, attending_reception: null, dietary: null })) })
   }
   save(db); return list.length
 }
