@@ -142,7 +142,7 @@ export const CEREMONY = {
       icon: 'chair',
       title: 'Ouer gaste',
       text: 'Stoele met rugleunings is vir hulle.',
-      more: ['Ons sal dit baie waardeer as julle die stoele met rugleunings vir ons ouer gaste oorlaat, sodat hulle die seremonie gemaklik kan geniet.'],
+      more: ['Ons sal dit baie waardeer as julle die stoele met rugleunings vir ons ouer gaste ooplaat, sodat hulle die seremonie gemaklik kan meemaak.'],
     },
     {
       icon: 'flower',
