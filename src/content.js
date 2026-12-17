@@ -163,6 +163,7 @@ export const CEREMONY = {
       more: [
         "Laat asseblief die foto's tydens die seremonie aan ons professionele fotograaf oor.",
         "Ná die seremonie is daar volop geleentheid om saam foto's te neem en mooi herinneringe te maak.",
+        "Deel asseblief julle foto's ná die tyd met ons. Julle kan dit maklik op die Foto's-blad van hierdie webwerf oplaai.",
       ],
     },
   ],
