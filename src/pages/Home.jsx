@@ -22,9 +22,8 @@ export default function Home() {
       </section>
 
       <section className="couple-photo">
-        <div className="photo-frame placeholder">
-          <span>Foto van Tharina en Jeroen</span>
-          <span className="tbc">Volg binnekort</span>
+        <div className="photo-frame">
+          <img src="/img/paartjie.jpg" alt="Tharina en Jeroen" />
         </div>
       </section>
 
