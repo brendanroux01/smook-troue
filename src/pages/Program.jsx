@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import PageTitle from '../components/PageTitle'
 import Tbc from '../components/Tbc'
 import { PROGRAM, WEDDING } from '../content'
@@ -18,9 +17,6 @@ export default function Program() {
           </li>
         ))}
       </ol>
-      <p className="center">
-        <Link to="/aanwysings" className="btn btn-outline">Aanwysings na die kerk en plot</Link>
-      </p>
     </>
   )
 }

@@ -79,6 +79,7 @@ export default function Layout() {
         <div className="wm wm-r" aria-hidden="true" />
         <main key={pathname} className="content page-enter">
           <Outlet />
+          <PageNav pathname={pathname} />
         </main>
       </div>
       <footer className="site-footer">
@@ -92,5 +93,33 @@ export default function Layout() {
         </p>
       </footer>
     </div>
+  )
+}
+
+function PageNav({ pathname }) {
+  const i = NAV.findIndex((n) => n.to === pathname)
+  if (i < 0) return null
+  const prev = NAV[i - 1]
+  const next = NAV[i + 1]
+  return (
+    <nav className="page-nav" aria-label="Volgende bladsy">
+      {prev ? (
+        <Link to={prev.to} className="page-nav-link prev">
+          <small>‹ Vorige</small>
+          <strong>{prev.label}</strong>
+        </Link>
+      ) : <span />}
+      {next ? (
+        <Link to={next.to} className="page-nav-link next">
+          <small>Volgende ›</small>
+          <strong>{next.label}</strong>
+        </Link>
+      ) : (
+        <Link to="/rsvp" className="page-nav-link next">
+          <small>Laastens ›</small>
+          <strong>RSVP</strong>
+        </Link>
+      )}
+    </nav>
   )
 }

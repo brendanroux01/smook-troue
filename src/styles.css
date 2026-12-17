@@ -407,3 +407,12 @@ dl { margin: 0 0 1em; }
 .stay-routes a { color: var(--teal); font-weight: 700; }
 .stay-more { max-width: 620px; margin: 4px auto 0; font-style: italic; }
 .tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #e8efe9; color: var(--teal); font-size: 0.72rem; }
+
+/* Vorige / Volgende onderaan elke bladsy (volg die Inhoud-volgorde) */
+.page-nav { display: flex; justify-content: space-between; gap: 14px; max-width: 760px; margin: 48px auto 0; padding-top: 22px; border-top: 1px solid var(--line); }
+.page-nav-link { display: flex; flex-direction: column; text-decoration: none; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); min-width: 0; max-width: 48%; transition: border-color 0.25s, transform 0.3s ease; }
+.page-nav-link:hover { border-color: var(--teal-2); transform: translateY(-2px); }
+.page-nav-link small { color: var(--muted); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.page-nav-link strong { font-family: var(--serif); font-size: 1.25rem; color: var(--teal); }
+.page-nav-link.next { text-align: right; margin-left: auto; }
+.quick-links { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }

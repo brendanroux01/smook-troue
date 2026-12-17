@@ -31,8 +31,12 @@ export default function Home() {
       <section className="quick-links">
         {[
           ['/die-troudag', 'Die troudag', 'Die program vir die dag'],
+          ['/seremonie', 'Seremonie', 'Ons kerk en sy tradisies'],
           ['/aanwysings', 'Aanwysings', 'Kerk en plot'],
           ['/dragkode', 'Dragkode', 'Formele somerelegansie'],
+          ['/verblyf', 'Verblyf', 'Vir gaste wat van ver af kom'],
+          ['/trougeskenke', 'Trougeskenke', 'Tuinfonds'],
+          ['/fotos', "Foto's", 'Deel julle foto\'s van die dag'],
           ['/vrae', 'Algemene vrae', 'Antwoorde op julle vrae'],
         ].map(([to, t, d]) => (
           <Link key={to} to={to} className="quick-link">
