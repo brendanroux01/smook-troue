@@ -148,7 +148,7 @@ export const CEREMONY = {
       icon: 'flower',
       title: 'Hoede vir dames',
       text: "'n Mooi kerktradisie, heeltemal opsioneel.",
-      more: ["Een van die mooi tradisies in ons kerk is dat dames hoede dra. Enige dame wat graag 'n hoed by haar uitrusting wil dra, is hartlik welkom om dit te doen, maar dit is heeltemal opsioneel. Die here hoef nie hoede te dra nie."],
+      more: ["Een van die mooi tradisies in ons kerk is dat dames hoede dra. Enige dame wat graag 'n hoed by haar uitrusting wil dra, is hartlik welkom om dit te doen, maar dit is heeltemal opsioneel."],
     },
     {
       icon: 'phone',
