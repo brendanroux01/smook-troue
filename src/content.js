@@ -27,7 +27,7 @@ export const EVENTS = {
 }
 
 export const PROGRAM = [
-  { time: '11:30', title: 'Aankoms by die kerk', note: 'Kom asseblief betyds sodat almal gemaklik kan sit.' },
+  { time: '11:30', title: 'Aankoms by die kerk', note: 'Neem asseblief teen 11:45 jul sitplekke in.' },
   { time: '12:00', title: 'Kerkseremonie' },
   { time: 'Ná die diens', title: 'Konfetti', note: 'By die deur van die kerk wanneer die bruidspaar uitkom.' },
   { time: '13:30', title: 'Vingerete en troukoek', note: "Foto's word tydens die canapé-onthaal geneem." },
