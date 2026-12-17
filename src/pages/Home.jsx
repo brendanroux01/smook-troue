@@ -31,8 +31,8 @@ export default function Home() {
         {[
           ['/die-troudag', 'Die troudag', 'Die program vir die dag'],
           ['/seremonie', 'Seremonie', 'Ons kerk en sy tradisies'],
-          ['/aanwysings', 'Aanwysings', 'Kerk en plot'],
           ['/dragkode', 'Dragkode', 'Formele somerelegansie'],
+          ['/aanwysings', 'Aanwysings', 'Kerk en plot'],
           ['/verblyf', 'Verblyf', 'Vir gaste wat van ver af kom'],
           ['/trougeskenke', 'Trougeskenke', 'Tuinfonds'],
           ['/fotos', "Foto's", 'Deel julle foto\'s van die dag'],
