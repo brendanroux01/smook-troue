@@ -69,7 +69,7 @@ export const ACCOMMODATION_MORE =
 
 export const ACCOMMODATION = [
   {
-    group: 'Aanbevole verblyf',
+    group: '',
     places: [
       { name: 'Aark Guest Lodge', address: '7 Groendoringstraat, SE3, Vanderbijlpark', contact: '082 558 9086', note: '17 slaapkamers, ideaal vir groepe.' },
       { name: 'Pont de Val', address: '1, 9585 Vaal River Rd, Sasolburg', contact: '016 004 0019', url: 'https://pontdeval.co.za', note: 'Inklok 15:00, uitklok 11:00.', coords: [-26.7698043, 27.6804928], maps: 'https://www.google.com/maps/place/Pont+de+Val/@-26.7698043,27.6804928,17z' },

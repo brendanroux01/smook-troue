@@ -61,7 +61,7 @@ export default function Layout() {
           <p className="date">{WEDDING.dateLabel} · {WEDDING.ceremonyTime}</p>
         </div>
         <button className="menu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Maak toe' : 'Spyskaart'}
+          {open ? 'Maak toe' : 'Inhoud'}
         </button>
         <nav className={`main-nav ${open ? 'open' : ''}`} aria-label="Hoofspyskaart">
           {NAV.map((n) => (

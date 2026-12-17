@@ -36,8 +36,8 @@ export default function Stay() {
     <>
       <PageTitle kicker="Vir gaste wat van ver af kom" title="Verblyf">{ACCOMMODATION_NOTE}</PageTitle>
       {ACCOMMODATION.map((g) => (
-        <section key={g.group} className="stay-group">
-          <h2 className="script-heading center">{g.group}</h2>
+        <section key={g.group || 'verblyf'} className="stay-group">
+          {g.group && <h2 className="script-heading center">{g.group}</h2>}
           {g.intro && <p className="center muted">{g.intro}</p>}
           <div className="stay-grid">
             {g.places.map((p) => <Place key={p.name} p={p} />)}

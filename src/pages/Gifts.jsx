@@ -9,7 +9,7 @@ export default function Gifts() {
         {GIFTS.map((t) => <p key={t}>{t}</p>)}
       </section>
       <section className="card narrow center">
-        <h2>Bankbesonderhede</h2>
+        <h2>Tuin Fonds</h2>
         <dl className="bank">
           {BANK.map(([k, v]) => (
             <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
