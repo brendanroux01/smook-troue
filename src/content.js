@@ -88,11 +88,15 @@ export const DRESS_CODE = {
 }
 
 export const BANK = [
+  ['Rekeninghouer', 'SC van Zyl'],
   ['Bank', 'First National Bank (FNB)'],
   ['Rekeningtipe', 'Tjekrekening'],
   ['Takkode', '250 655'],
   ['Rekeningnommer', '62110766295'],
+  ['Verwysing', 'Jou naam en van'],
 ]
+
+export const BANK_NOTE = 'Gebruik asseblief jou naam en van as verwysing, sodat ons jou persoonlik kan bedank.'
 
 export const GIFTS = [
   "Julle teenwoordigheid op ons troudag is vir ons die mooiste geskenk.",

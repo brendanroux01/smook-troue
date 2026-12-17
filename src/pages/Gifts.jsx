@@ -1,5 +1,5 @@
 import PageTitle from '../components/PageTitle'
-import { GIFTS, BANK } from '../content'
+import { GIFTS, BANK, BANK_NOTE } from '../content'
 
 export default function Gifts() {
   return (
@@ -15,6 +15,7 @@ export default function Gifts() {
             <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
+        <p className="bank-note">{BANK_NOTE}</p>
       </section>
     </>
   )
