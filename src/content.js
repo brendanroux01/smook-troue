@@ -172,7 +172,7 @@ export const CEREMONY = {
     },
   ],
   closing: [
-    'Dankie dat julle met soveel liefde en begrip hierdie deel van ons lewe saam met ons kom vier. Mag julle net so welkom voel in ons kerk as wat julle in ons harte is.',
+    'Dankie dat julle met soveel liefde en besorgsaamheid hierdie deel van ons lewe saam met ons kom vier. Mag julle net so welkom voel in ons kerk as wat julle in ons harte is.',
   ],
   signoff: 'Ons sien met groot vreugde uit na ons troudag saam met julle!',
 }
