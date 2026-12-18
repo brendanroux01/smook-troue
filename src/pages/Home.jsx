@@ -16,7 +16,6 @@ export default function Home() {
       </section>
 
       <section className="card welcome">
-        <h2>Welkom</h2>
         {WELCOME.map((p) => <p key={p}>{p}</p>)}
         <p className="signoff">Liefde, {WEDDING.bride} &amp; {WEDDING.groom}</p>
       </section>
