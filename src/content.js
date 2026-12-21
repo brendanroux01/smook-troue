@@ -52,7 +52,7 @@ export const VENUES = {
   reception: {
     heading: 'Onthaal',
     name: 'Van Zyl Drilling perseel',
-    address: '22 R42, Noordloch Agricultural Holdings, Emfuleni, 1931',
+    address: 'R42, 22 Kaalplaats, Vanderbijlpark, 1911',
     coords: [-26.732931, 27.720493],
     time: 'Onthaal begin 17:00',
     directions: TBC,
