@@ -16,7 +16,7 @@ function waText(inv) {
       '',
       `Saterdag, ${WEDDING.dateLabel}`,
       `Kerkseremonie om ${WEDDING.ceremonyTime} (aankoms ${WEDDING.arrivalTime})`,
-      'Aandonthaal en spitbraai om 17:00 by die plot',
+      `Aandonthaal en spitbraai om ${WEDDING.receptionTime} by die plot`,
       '',
       'Al die inligting oor die dag, soos die program, aanwysings, dragkode en verblyf, is op ons webwerf:',
       site,

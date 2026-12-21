@@ -11,6 +11,7 @@ export const WEDDING = {
   // Aftelling tel tot die begin van die kerkseremonie
   dateISO: '2027-02-06T12:00:00+02:00',
   ceremonyTime: '12:00',
+  receptionTime: '17:00',
   arrivalTime: '11:30',
   tagline: "Saam begin ons 'n nuwe hoofstuk",
 }

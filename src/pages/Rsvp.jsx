@@ -206,10 +206,10 @@ export default function Rsvp() {
               <h2>{g.full_name}</h2>
             )}
             {inv.invited_church && (
-              <YesNo name={`c${i}`} label={EVENTS.church} value={g.attending_church} onChange={(v) => setG(i, { attending_church: v })} />
+              <YesNo name={`c${i}`} label={`${EVENTS.church}\u00a0·\u00a0${WEDDING.ceremonyTime}`} value={g.attending_church} onChange={(v) => setG(i, { attending_church: v })} />
             )}
             {inv.invited_reception && (
-              <YesNo name={`r${i}`} label={EVENTS.reception} value={g.attending_reception} onChange={(v) => setG(i, { attending_reception: v })} />
+              <YesNo name={`r${i}`} label={`${EVENTS.reception}\u00a0·\u00a0${WEDDING.receptionTime}`} value={g.attending_reception} onChange={(v) => setG(i, { attending_reception: v })} />
             )}
           </section>
         ))}
