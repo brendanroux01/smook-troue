@@ -54,6 +54,7 @@ export const VENUES = {
     name: 'Van Zyl Drilling perseel',
     address: 'R42, 22 Kaalplaats, Vanderbijlpark, 1911',
     coords: [-26.732931, 27.720493],
+    maps: 'https://maps.app.goo.gl/JZwq45JUxTWfAcQFA',
     time: 'Onthaal begin 17:00',
     directions: TBC,
     parking: TBC,

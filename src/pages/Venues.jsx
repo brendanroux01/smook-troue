@@ -11,7 +11,7 @@ function Row({ label, value }) {
   )
 }
 
-function MapsBtn({ coords, label }) {
+function MapsBtn({ coords, label, maps }) {
   if (!coords) return <p><span className="tbc">Google Maps-skakel volg</span></p>
   const [lat, lng] = coords
   return (
@@ -25,7 +25,7 @@ function MapsBtn({ coords, label }) {
         />
       </div>
       <p>
-        <a className="btn btn-outline" href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`} target="_blank" rel="noreferrer">
+        <a className="btn btn-outline" href={maps || `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`} target="_blank" rel="noreferrer">
           Maak oop in Google Maps
         </a>
       </p>
@@ -48,7 +48,7 @@ export default function Venues() {
             <Row label="Adres" value={c.address} />
             <Row label="Parkering" value={c.parking} />
           </dl>
-          <MapsBtn coords={c.coords} label={c.heading} />
+          <MapsBtn coords={c.coords} label={c.heading} maps={c.maps} />
         </section>
         <section className="card">
           <h2>{r.heading}</h2>
@@ -59,7 +59,7 @@ export default function Venues() {
             <Row label="Ingang" value={r.directions} />
             <Row label="Parkering" value={r.parking} />
           </dl>
-          <MapsBtn coords={r.coords} label={r.name} />
+          <MapsBtn coords={r.coords} label={r.name} maps={r.maps} />
         </section>
       </div>
     </>
