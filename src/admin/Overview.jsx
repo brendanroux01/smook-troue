@@ -52,6 +52,17 @@ export default function Overview({ invitations, goTo }) {
         </section>
       </div>
 
+      <section className="admin-card">
+        <h2>Kinders en babas wat kom</h2>
+        <p className="muted small">Babas het nie 'n stoel nodig nie (waentjie). Kinders kry 'n plek by die kindertafel.</p>
+        <div className="stats">
+          <Stat n={cnt(({ g }) => g.kind === 'kind' && g.attending_church === true)} label="Kinders: kerk" />
+          <Stat n={cnt(({ g }) => g.kind === 'kind' && g.attending_reception === true)} label="Kinders: onthaal" />
+          <Stat n={cnt(({ g }) => g.kind === 'baba' && g.attending_church === true)} label="Babas: kerk" />
+          <Stat n={cnt(({ g }) => g.kind === 'baba' && g.attending_reception === true)} label="Babas: onthaal" />
+        </div>
+      </section>
+
       <div className="admin-two">
         <section className="admin-card">
           <h2>Nog nie geantwoord nie ({pending.length})</h2>

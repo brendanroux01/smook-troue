@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import PageTitle from '../components/PageTitle'
 import { getInvitation, submitRsvp } from '../lib/api'
-import { normCode, COMPANION } from '../lib/codes'
+import { normCode, isChild, isPlaceholderName } from '../lib/codes'
 import { fmtDate, useSettings } from '../lib/useSettings'
 import { EVENTS, WEDDING } from '../content'
 
@@ -76,7 +76,7 @@ export default function Rsvp() {
         return
       }
       setInv(data)
-      setGuests(data.guests.map((g) => ({ ...g, name_input: g.is_companion && g.full_name !== COMPANION ? g.full_name : '' })))
+      setGuests(data.guests.map((g) => ({ ...g, name_input: (g.is_companion || isChild(g)) && !isPlaceholderName(g.full_name) ? g.full_name : '' })))
       setPhone(data.contact_phone || '')
       setMessage(data.message || '')
       setEditing(!data.responded_at)
@@ -104,8 +104,8 @@ export default function Rsvp() {
       (g) => (inv.invited_church && g.attending_church == null) || (inv.invited_reception && g.attending_reception == null),
     )
     if (missing) return setError('Antwoord asseblief Ja of Nee vir elke persoon.')
-    const noName = guests.some((g) => g.is_companion && (g.attending_church || g.attending_reception) && !g.name_input.trim())
-    if (noName) return setError('Vul asseblief jou metgesel se naam en van in.')
+    const noName = guests.find((g) => (g.is_companion || isChild(g)) && (g.attending_church || g.attending_reception) && !g.name_input.trim())
+    if (noName) return setError(isChild(noName) ? `Vul asseblief julle ${noName.kind} se naam in.` : 'Vul asseblief jou metgesel se naam en van in.')
     if (!phone.trim()) return setError("Gee asseblief 'n kontaknommer.")
     setBusy(true)
     try {
@@ -194,7 +194,15 @@ export default function Rsvp() {
       <form className="rsvp-form" onSubmit={submit}>
         {guests.map((g, i) => (
           <section key={g.id} className="card guest-card">
-            {g.is_companion ? (
+            {isChild(g) ? (
+              <>
+                <h2>{g.kind === 'baba' ? 'Julle baba' : 'Julle kind'}</h2>
+                <label className="field">
+                  <span>{g.kind === 'baba' ? 'Baba se naam' : 'Kind se naam en van'}</span>
+                  <input value={g.name_input} onChange={(e) => setG(i, { name_input: e.target.value })} placeholder="Naam en van" maxLength={100} autoComplete="off" />
+                </label>
+              </>
+            ) : g.is_companion ? (
               <>
                 <h2>Jou metgesel</h2>
                 <label className="field">

@@ -1,5 +1,5 @@
 import { supabase, DEMO, BUCKET } from './supabase'
-import { normCode, COMPANION, isCompanionName } from './codes'
+import { normCode, COMPANION, isCompanionName, isChild, KIND_LABEL, kindFromName } from './codes'
 import * as demo from './demo'
 
 const fail = (error) => {
@@ -27,7 +27,7 @@ export async function submitRsvp(code, guests, phone, message) {
     id: g.id,
     attending_church: g.attending_church,
     attending_reception: g.attending_reception,
-    ...(g.is_companion ? { full_name: (g.name_input || '').trim() } : {}),
+    ...(g.is_companion || isChild(g) ? { full_name: (g.name_input || '').trim() } : {}),
   }))
   if (DEMO) return demo.submitRsvp(normCode(code), payload, phone, message)
   const { data, error } = await supabase.rpc('submit_rsvp', {
@@ -152,12 +152,13 @@ export async function saveInvitation(inv) {
   if (keep.length) del = del.not('id', 'in', `(${keep.join(',')})`)
   fail((await del).error)
   const rows = inv.guests
-    .filter((g) => g.full_name.trim() || g.is_companion)
+    .filter((g) => g.full_name.trim() || g.is_companion || isChild(g))
     .map((g, i) => ({
       ...(g.id ? { id: g.id } : {}),
       invitation_id: id,
-      full_name: g.full_name.trim() || COMPANION,
+      full_name: g.full_name.trim() || (isChild(g) ? KIND_LABEL[g.kind] : COMPANION),
       is_companion: !!g.is_companion,
+      kind: g.kind || 'volwassene',
       position: i,
       attending_church: g.attending_church ?? null,
       attending_reception: g.attending_reception ?? null,
@@ -188,7 +189,11 @@ export async function importInvitations(list) {
   fail(error)
   const idByCode = new Map(data.map((d) => [d.code, d.id]))
   const guests = list.flatMap((i) =>
-    i.guests.map((name, pos) => ({ invitation_id: idByCode.get(i.code), full_name: isCompanionName(name) ? COMPANION : name, is_companion: isCompanionName(name), position: pos })),
+    i.guests.map((gg, pos) => {
+      const name = typeof gg === 'string' ? gg : gg.name
+      const kind = (typeof gg === 'object' && gg.kind) || kindFromName(name)
+      return { invitation_id: idByCode.get(i.code), full_name: isCompanionName(name) ? COMPANION : name, is_companion: isCompanionName(name), kind, position: pos }
+    }),
   )
   if (guests.length) fail((await supabase.from('guests').insert(guests)).error)
   return data.length

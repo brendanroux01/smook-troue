@@ -279,7 +279,8 @@ dl { margin: 0 0 1em; }
 .edit-guests th { text-align: left; font-size: 0.8rem; color: var(--muted); padding: 4px; }
 .edit-guests td { padding: 3px; }
 .edit-guests input, .edit-guests select { width: 100%; padding: 6px 8px; border: 1px solid #d8d3c8; border-radius: 6px; font: inherit; }
-.edit-guests td:nth-child(2), .edit-guests td:nth-child(3) { width: 80px; }
+.edit-guests td:nth-child(2) { width: 70px; }
+.edit-guests td:nth-child(3) { width: 135px; }
 .icon-btn { background: none; border: none; font-size: 1.3rem; color: #b02a37; cursor: pointer; }
 .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .mod-item { margin: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; }

@@ -1,5 +1,5 @@
 // Excel invoer en uitvoer (ExcelJS word eers gelaai wanneer dit nodig is)
-import { rsvpLink, newCode, normCode } from '../lib/codes'
+import { rsvpLink, newCode, normCode, KIND_LABEL, kindFromName, kindFromText } from '../lib/codes'
 import { EVENTS } from '../content'
 
 const loadExcel = () => import('exceljs').then((m) => m.default || m)
@@ -30,6 +30,7 @@ export async function downloadTemplate() {
   ws.columns = [
     { header: 'Gesin / Paartjie', key: 'h', width: 30 },
     { header: 'Naam en van', key: 'n', width: 28 },
+    { header: 'Tipe (Volwassene/Kind/Baba)', key: 't', width: 26 },
     { header: 'Kerk (Ja/Nee)', key: 'c', width: 14 },
     { header: 'Onthaal (Ja/Nee)', key: 'r', width: 16 },
     { header: 'Kode (opsioneel)', key: 'k', width: 16 },
@@ -42,6 +43,9 @@ export async function downloadTemplate() {
     { h: 'Oom Piet en Tannie Sannie', n: 'Sannie du Toit', c: 'Ja', r: 'Nee' },
     { h: 'Neef Kobus', n: 'Kobus Smit', c: 'Ja', r: 'Ja' },
     { h: 'Neef Kobus', n: 'Metgesel', c: 'Ja', r: 'Ja', x: 'Naam onbekend' },
+    { h: 'Familie van Dyk', n: 'Barend van Dyk', c: 'Ja', r: 'Ja' },
+    { h: 'Familie van Dyk', n: 'Kind', t: 'Kind', c: 'Ja', r: 'Ja', x: 'Ouers vul naam in' },
+    { h: 'Familie van Dyk', n: 'Baba', t: 'Baba', c: 'Ja', r: 'Ja' },
   ])
   styleHeader(ws)
   const help = wb.addWorksheet('Hoe om te gebruik')
@@ -51,6 +55,7 @@ export async function downloadTemplate() {
     'Kerk en Onthaal: is hierdie gesin na die kerkseremonie en/of die aandonthaal by die plot genooi? Leeg beteken Ja.',
     'Kode: laat leeg, dan maak die stelsel self ’n unieke kode.',
     'Ken julle nie die metgesel se naam nie? Tik net "Metgesel" as naam. Die gas vul dan self die naam in wanneer hulle RSVP.',
+    'Tipe: Kind of Baba. Babas kry nie ’n stoel nie (waentjie); kinders kry ’n plek by die kindertafel. Leeg beteken Volwassene. Ken julle nie die kind se naam nie? Tik net "Kind" of "Baba" as naam; die ouers vul dit in wanneer hulle RSVP.',
     'Vee die voorbeeldrye uit voordat julle invoer.',
   ].forEach((t) => help.addRow([t]))
   download(await wb.xlsx.writeBuffer(), 'Gastelys-templaat.xlsx')
@@ -87,6 +92,7 @@ export async function parseGuestList(file, existingCodes) {
     const h = cellText(cell.value).toLowerCase()
     if (/gesin|huishou|paartjie|groep|uitnodiging/.test(h)) headers.household ??= col
     else if (/kode|code/.test(h)) headers.code ??= col
+    else if (/tipe|type|ouderdom/.test(h)) headers.kind ??= col
     else if (/naam|name|gas/.test(h)) headers.name ??= col
     else if (/kerk|seremonie|church/.test(h)) headers.church ??= col
     else if (/onthaal|plot|reception/.test(h)) headers.reception ??= col
@@ -114,7 +120,7 @@ export async function parseGuestList(file, existingCodes) {
       })
     }
     const g = groups.get(key)
-    g.guests.push(...names)
+    g.guests.push(...names.map((name) => ({ name, kind: kindFromText(get('kind')) || kindFromName(name) })))
     if (!g.code && get('code')) g.code = normCode(get('code'))
     if (!g.notes && get('notes')) g.notes = get('notes')
   })
@@ -151,6 +157,10 @@ export async function exportAll(invitations) {
     { a: `${EVENTS.church}: Nee`, b: count(({ i, g }) => i.invited_church && i.responded_at && g.attending_church === false) },
     { a: `${EVENTS.reception}: Ja`, b: count(({ g }) => g.attending_reception === true) },
     { a: `${EVENTS.reception}: Nee`, b: count(({ i, g }) => i.invited_reception && i.responded_at && g.attending_reception === false) },
+    { a: 'Kinders wat kom: kerk', b: count(({ g }) => g.kind === 'kind' && g.attending_church === true) },
+    { a: 'Kinders wat kom: onthaal', b: count(({ g }) => g.kind === 'kind' && g.attending_reception === true) },
+    { a: 'Babas wat kom: kerk', b: count(({ g }) => g.kind === 'baba' && g.attending_church === true) },
+    { a: 'Babas wat kom: onthaal', b: count(({ g }) => g.kind === 'baba' && g.attending_reception === true) },
   ])
   styleHeader(sum)
 
@@ -158,6 +168,7 @@ export async function exportAll(invitations) {
   ws.columns = [
     { header: 'Gesin / Paartjie', key: 'household', width: 30 },
     { header: 'Naam en van', key: 'name', width: 28 },
+    { header: 'Tipe', key: 'kind', width: 12 },
     { header: 'Kode', key: 'code', width: 10 },
     { header: 'Geantwoord', key: 'responded', width: 12 },
     { header: 'Genooi: kerk', key: 'ic', width: 13 },
@@ -174,6 +185,7 @@ export async function exportAll(invitations) {
     ws.addRow({
       household: i.household,
       name: g.full_name,
+      kind: KIND_LABEL[g.kind] || 'Volwassene',
       code: i.code,
       responded: i.responded_at ? 'Ja' : 'Nee',
       ic: yn(i.invited_church),

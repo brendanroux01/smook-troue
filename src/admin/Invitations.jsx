@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import * as api from '../lib/api'
-import { newCode, normCode, rsvpLink } from '../lib/codes'
+import { newCode, normCode, rsvpLink, KINDS, KIND_LABEL } from '../lib/codes'
 import { downloadTemplate, parseGuestList } from './excel'
 import { WEDDING } from '../content'
 
@@ -84,13 +84,18 @@ function Editor({ inv, existingCodes, onClose, onSaved }) {
         <h3>Persone</h3>
         <table className="edit-guests">
           <thead>
-            <tr><th>Naam en van</th><th title="Gas vul self die naam in">Metgesel</th><th>Kerk</th><th>Onthaal</th><th /></tr>
+            <tr><th>Naam en van</th><th title="Gas vul self die naam in">Metgesel</th><th title="Baba: geen stoel (waentjie). Kind: plek by kindertafel.">Tipe</th><th>Kerk</th><th>Onthaal</th><th /></tr>
           </thead>
           <tbody>
             {f.guests.map((g, i) => (
               <tr key={g.id || `n${i}`}>
-                <td><input value={g.full_name} onChange={(e) => setG(i, { full_name: e.target.value })} placeholder={g.is_companion ? 'Metgesel (gas vul in)' : 'Naam en van'} /></td>
+                <td><input value={g.full_name} onChange={(e) => setG(i, { full_name: e.target.value })} placeholder={g.is_companion ? 'Metgesel (gas vul in)' : g.kind === 'kind' || g.kind === 'baba' ? `${KIND_LABEL[g.kind]} (ouers vul naam in)` : 'Naam en van'} /></td>
                 <td className="center"><input type="checkbox" checked={!!g.is_companion} onChange={(e) => setG(i, { is_companion: e.target.checked })} title="Metgesel: die gas vul self die naam in" /></td>
+                <td>
+                  <select value={g.kind || 'volwassene'} onChange={(e) => setG(i, { kind: e.target.value })}>
+                    {KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </td>
                 <td>
                   <select value={tri(g.attending_church)} onChange={(e) => setG(i, { attending_church: fromTri(e.target.value) })} disabled={!f.invited_church}>
                     <option value="">?</option><option value="ja">Ja</option><option value="nee">Nee</option>
@@ -110,6 +115,8 @@ function Editor({ inv, existingCodes, onClose, onSaved }) {
         </table>
         <button type="button" className="link-btn" onClick={() => set({ guests: [...f.guests, { full_name: '' }] })}>+ Voeg persoon by</button>
         <button type="button" className="link-btn" onClick={() => set({ guests: [...f.guests, { full_name: 'Metgesel', is_companion: true }] })}>+ Voeg metgesel by (naam onbekend)</button>
+        <button type="button" className="link-btn" onClick={() => set({ guests: [...f.guests, { full_name: '', kind: 'kind' }] })}>+ Voeg kind by</button>
+        <button type="button" className="link-btn" onClick={() => set({ guests: [...f.guests, { full_name: '', kind: 'baba' }] })}>+ Voeg baba by</button>
         <div className="form-grid">
           <label className="field">
             <span>Kontaknommer</span>
@@ -186,7 +193,7 @@ function Importer({ existingCodes, onDone, onClose }) {
                   {preview.list.map((i) => (
                     <tr key={i.code}>
                       <td>{i.household}</td>
-                      <td>{i.guests.join(', ')}</td>
+                      <td>{i.guests.map((g) => (g.kind !== 'volwassene' ? `${g.name} (${g.kind})` : g.name)).join(', ')}</td>
                       <td>{i.invited_church ? 'Ja' : 'Nee'}</td>
                       <td>{i.invited_reception ? 'Ja' : 'Nee'}</td>
                       <td><code>{i.code}</code></td>
@@ -288,7 +295,7 @@ export default function Invitations({ invitations, reload }) {
                         {inv.notes && <small className="block muted">{inv.notes}</small>}
                       </td>
                     )}
-                    <td>{g.full_name}{g.is_companion && <small className="tag">metgesel</small>}</td>
+                    <td>{g.full_name}{g.is_companion && <small className="tag">metgesel</small>}{(g.kind === 'kind' || g.kind === 'baba') && <small className="tag">{g.kind}</small>}</td>
                     <td>{mark(inv.invited_church, g.attending_church)}</td>
                     <td>{mark(inv.invited_reception, g.attending_reception)}</td>
                     {gi === 0 && (
