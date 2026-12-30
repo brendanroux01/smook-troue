@@ -323,14 +323,14 @@ function Modal({ title, children, onClose }) {
 
 function AddDialog({ onAdd, onClose }) {
   const [kind, setKind] = useState('lank')
-  const [seats, setSeats] = useState(6)
+  const [seats, setSeats] = useState(12)
   const [count, setCount] = useState(1)
   const [name, setName] = useState('')
   const object = OBJECTS.find((o) => o[0] === kind)
   const pick = (k) => {
     setKind(k)
     const t = TABLE_TYPES.find((x) => x[0] === k)
-    if (t) setSeats(k === 'lank' ? 6 : t[2])
+    if (t) setSeats(t[2])
     if (t?.[0] === 'hooftafel' || !t) setCount(1)
   }
   const submit = (e) => {
@@ -504,7 +504,8 @@ export default function Seating({ invitations, reload }) {
     for (let k = 0; k < count; k++) {
       const name = base.name ? (count > 1 ? `${base.name} ${k + 1}` : base.name) : base.type === 'hooftafel' ? 'Hooftafel' : `Tafel ${nextTableNumber(items)}`
       const item = { id: crypto.randomUUID(), ends: false, is_kids: false, w: null, h: null, rotation: 0, ...base, name }
-      if (base.type === 'lank' && base.seats === 6) Object.assign(item, { w: 183, h: 76 })
+      // Die onthaal se tafels is 1.83 m x 0.76 m met 6 sitplekke, en word teen mekaar gestoot
+      if (base.type === 'lank' && base.seats % 6 === 0) Object.assign(item, { w: (base.seats / 6) * 183, h: 76 })
       const spot = findSpot(item, items, p.room)
       crowded ||= !spot.found
       last = { ...item, x: spot.x, y: spot.y }
