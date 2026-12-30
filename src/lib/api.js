@@ -1,4 +1,4 @@
-import { supabase, DEMO, BUCKET } from './supabase'
+import { supabase, DEMO, BUCKET, PLANNER_BUCKET } from './supabase'
 import { normCode, COMPANION, isCompanionName, isChild, KIND_LABEL, kindFromName } from './codes'
 import * as demo from './demo'
 import { SEED } from './plannerSeed'
@@ -275,6 +275,12 @@ export async function addPlannerItem(row) {
   fail((await supabase.from('planner_items').insert(row)).error)
 }
 
+// Vaste rye uit die beginlys; wat reeds bestaan, bly soos dit is
+export async function addPlannerSeed(rows) {
+  if (DEMO) { for (const r of rows) await demo.addPlannerItem(r); return }
+  fail((await supabase.from('planner_items').upsert(rows, { onConflict: 'id', ignoreDuplicates: true })).error)
+}
+
 export async function updatePlannerItem(id, patch) {
   if (DEMO) return demo.updatePlannerItem(id, patch)
   const { data, error } = await supabase.from('planner_items').update(patch).eq('id', id).select('id')
@@ -285,4 +291,24 @@ export async function updatePlannerItem(id, patch) {
 export async function deletePlannerItem(id) {
   if (DEMO) return demo.deletePlannerItem(id)
   fail((await supabase.from('planner_items').delete().eq('id', id)).error)
+}
+
+// Lêers by die Beplanner lê in 'n privaat bucket; net admins kan daarby uitkom
+export async function uploadPlannerFile(blob, ext, type) {
+  const path = `${crypto.randomUUID()}.${ext}`
+  if (DEMO) return demo.uploadPlannerFile(path, blob)
+  fail((await supabase.storage.from(PLANNER_BUCKET).upload(path, blob, { contentType: type, upsert: false })).error)
+  return path
+}
+
+export async function plannerFileUrls(paths) {
+  if (DEMO) return demo.plannerFileUrls(paths)
+  const { data, error } = await supabase.storage.from(PLANNER_BUCKET).createSignedUrls(paths, 60 * 60 * 6)
+  fail(error)
+  return Object.fromEntries(data.map((d) => [d.path, d.signedUrl]))
+}
+
+export async function deletePlannerFiles(paths) {
+  if (DEMO || !paths.length) return
+  fail((await supabase.storage.from(PLANNER_BUCKET).remove(paths)).error)
 }

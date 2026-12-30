@@ -89,25 +89,28 @@ function Editor({ inv, existingCodes, onClose, onSaved }) {
           <tbody>
             {f.guests.map((g, i) => (
               <tr key={g.id || `n${i}`}>
-                <td><input value={g.full_name} onChange={(e) => setG(i, { full_name: e.target.value })} placeholder={g.is_companion ? 'Metgesel (gas vul in)' : g.kind === 'kind' || g.kind === 'baba' ? `${KIND_LABEL[g.kind]} (ouers vul naam in)` : 'Naam en van'} /></td>
-                <td className="center"><input type="checkbox" checked={!!g.is_companion} onChange={(e) => setG(i, { is_companion: e.target.checked })} title="Metgesel: die gas vul self die naam in" /></td>
-                <td>
+                <td className="eg-name"><input value={g.full_name} onChange={(e) => setG(i, { full_name: e.target.value })} placeholder={g.is_companion ? 'Metgesel (gas vul in)' : g.kind === 'kind' || g.kind === 'baba' ? `${KIND_LABEL[g.kind]} (ouers vul naam in)` : 'Naam en van'} /></td>
+                <td className="center" data-label="Metgesel"><input type="checkbox" checked={!!g.is_companion} onChange={(e) => setG(i, { is_companion: e.target.checked })} title="Metgesel: die gas vul self die naam in" /></td>
+                <td data-label="Tipe">
                   <select value={g.kind || 'volwassene'} onChange={(e) => setG(i, { kind: e.target.value })}>
                     {KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </select>
                 </td>
-                <td>
+                <td data-label="Kerk">
                   <select value={tri(g.attending_church)} onChange={(e) => setG(i, { attending_church: fromTri(e.target.value) })} disabled={!f.invited_church}>
                     <option value="">?</option><option value="ja">Ja</option><option value="nee">Nee</option>
                   </select>
                 </td>
-                <td>
+                <td data-label="Onthaal">
                   <select value={tri(g.attending_reception)} onChange={(e) => setG(i, { attending_reception: fromTri(e.target.value) })} disabled={!f.invited_reception}>
                     <option value="">?</option><option value="ja">Ja</option><option value="nee">Nee</option>
                   </select>
                 </td>
-                <td>
-                  <button type="button" className="icon-btn" title="Verwyder" onClick={() => set({ guests: f.guests.filter((_, j) => j !== i) })}>×</button>
+                <td className="eg-x">
+                  <button type="button" className="icon-btn" title="Verwyder" onClick={() => {
+                    if (g.id && !window.confirm(`Verwyder ${g.full_name || 'hierdie persoon'} van die uitnodiging? Wanneer julle stoor, is die persoon se RSVP en sitplek ook weg.`)) return
+                    set({ guests: f.guests.filter((_, j) => j !== i) })
+                  }}>×</button>
                 </td>
               </tr>
             ))}
@@ -271,7 +274,35 @@ export default function Invitations({ invitations, reload }) {
           <button className="btn btn-primary" onClick={() => setImporting(true)}>Voer Excel in</button>
         </div>
       ) : (
-        <div className="table-scroll">
+        <>
+        <div className="guest-cards">
+          {shown.map((inv) => (
+            <section key={inv.id} className="guest-card-admin">
+              <header>
+                <strong>{inv.household}</strong>
+                {inv.responded_at ? <span className="pill pill-yes">Geantwoord</span> : <span className="pill pill-wait">Wag</span>}
+              </header>
+              <p className="muted small"><code>{inv.code}</code> {inv.contact_phone}</p>
+              {inv.notes && <p className="muted small">{inv.notes}</p>}
+              <ul>
+                {inv.guests.map((g) => (
+                  <li key={g.id}>
+                    <span>{g.full_name}{g.is_companion && <small className="tag">metgesel</small>}{(g.kind === 'kind' || g.kind === 'baba') && <small className="tag">{g.kind}</small>}</span>
+                    <small>Kerk {mark(inv.invited_church, g.attending_church)}</small>
+                    <small>Onthaal {mark(inv.invited_reception, g.attending_reception)}</small>
+                  </li>
+                ))}
+              </ul>
+              <div className="guest-card-actions">
+                <button className="link-btn" onClick={() => setEditing(inv)}>Wysig</button>
+                <button className="link-btn" onClick={() => copy(inv)}>Kopieer skakel</button>
+                <a className="link-btn" href={`https://wa.me/?text=${waText(inv)}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                <button className="link-btn danger" onClick={() => remove(inv)}>Verwyder</button>
+              </div>
+            </section>
+          ))}
+        </div>
+        <div className="table-scroll guest-table">
           <table className="admin-table">
             <thead>
               <tr>
@@ -318,6 +349,7 @@ export default function Invitations({ invitations, reload }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {editing && (

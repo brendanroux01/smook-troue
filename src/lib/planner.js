@@ -3,6 +3,34 @@ import { WEDDING } from '../content'
 export const DAY = 86400000
 export const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Johannesburg' })
 export const daysLeft = () => Math.max(0, Math.round((Date.parse(WEDDING.dateISO.slice(0, 10)) - Date.parse(today())) / DAY))
+export const inDays = (n) => new Date(Date.parse(today()) + n * DAY).toISOString().slice(0, 10)
+
+// 2027-01-05 <-> 05/01/2027
+export const fmtDay = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '')
+// DD/MM/JJJJ UU:MM in Suid-Afrikaanse tyd
+export const fmtMoment = (iso) => {
+  const [d, t] = new Date(iso).toLocaleString('sv-SE', { timeZone: 'Africa/Johannesburg' }).split(' ')
+  return `${fmtDay(d)} ${t.slice(0, 5)}`
+}
+export function parseDay(text) {
+  const m = /^(\d{1,2})[/.\-\s](\d{1,2})[/.\-\s](20\d{2}|\d{2})$/.exec(text.trim()) || /^(\d{2})(\d{2})(20\d{2})$/.exec(text.trim())
+  if (!m) return null
+  const iso = `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
+  const d = new Date(`${iso}T00:00:00Z`)
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso ? null : iso
+}
+
+export const PRIORITIES = [['hoog', 'Hoog'], ['gewoon', 'Gewoon'], ['laag', 'Laag']]
+export const priority = (r) => r.data.prio || 'gewoon'
+
+// Dekor: 'gereed' en 'opgestel' tel as klaar
+export const DECOR_STATUS = [['benodig', 'Benodig'], ['bestel', 'Bestel'], ['ontvang', 'Ontvang'], ['gereed', 'Gereed'], ['opgestel', 'Opgestel']]
+export const decorReady = (s) => s === 'gereed' || s === 'opgestel'
+export function decorStatus(r) {
+  const s = r.data.status || 'benodig'
+  return decorReady(s) === r.done ? s : r.done ? 'gereed' : 'benodig'
+}
+
 export const isLate = (r) => !r.done && !!r.data.due && r.data.due < today()
 export const rand = (n) => {
   const [a, b] = n.toFixed(2).split('.')
@@ -46,6 +74,11 @@ export function headcount(invitations, event) {
   }
   return out
 }
+
+// Kinders tel nooit by hierdie drankies nie. "Alkoholvrye vonkwyn" en gemmerbier is nie alkohol nie
+export const isAlcohol = (t) =>
+  /wyn|sjampanje|bier|cider|sider|brandewyn|whisk|\bgin\b|vodka|\brum\b|likeur|limoncello|mengeldrank|skemerkelk|cocktail|alkohol/i.test(
+    t.replace(/gemmerbier|wortelbier|alkoholvry\S*(\s+\S+)?/gi, ''))
 
 export function drinkAmount(d, volw, kind, extra = 0) {
   if (d.min == null && d.max == null) return null
