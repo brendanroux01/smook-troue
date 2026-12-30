@@ -703,6 +703,7 @@ button.sp-family small { color: var(--teal-2); text-decoration: underline; font-
 .bp-amount { font: 600 2rem var(--serif); color: var(--teal); line-height: 1.1; }
 .bp-amount small { font: 400 0.95rem var(--sans); color: var(--muted); }
 .bp-flags { display: flex; gap: 14px; padding: 2px 8px; font-size: 0.85rem; color: var(--muted); }
+.bp-flags:empty { display: none; }
 .bp-flags label { display: flex; align-items: center; gap: 5px; }
 .bp .bp-flags input { width: 16px; height: 16px; }
 .bp input.bp-time { width: 110px; flex: none; font-weight: 700; color: var(--teal-2); }

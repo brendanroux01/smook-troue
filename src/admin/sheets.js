@@ -1,12 +1,13 @@
 // Een beskrywing per lys in die Beplanner. Die groot Excel, die Excel per lys en die PDF gebruik almal dit.
 // Kolom: { h: opskrif, get: veldnaam of funksie, w: breedte in Excel, check: merkblokkie, group: groepeer hiervolgens in die PDF }
 import { num, rand, fmtDay, priority, PRIORITIES, decorStatus, DECOR_STATUS, drinkPlan, drinkFor, headcount, welcomeDrinks } from '../lib/planner'
-import { TASK_SECTIONS, DECOR_SECTIONS, MENU_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, DIET_SECTION } from '../lib/plannerSeed'
+import { TASK_SECTIONS, DECOR_SECTIONS, MENU_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, DIET_SECTION, menuFlags } from '../lib/plannerSeed'
 
 const round = (n) => (n == null ? '' : Math.round(n * 10000) / 10000)
 const word = (list, k) => list.find(([v]) => v === k)[1]
 const due = (r) => fmtDay(r.data.due)
 const files = (r) => (r.data.files || []).map((f) => f.name).join(', ')
+const flagged = (r, k) => r.data[k] && menuFlags(r).includes(k)
 const packing = [{ h: 'Groep', get: 'section', w: 30, group: true }, { h: 'Item', get: 'title', w: 36 }]
 const packed = { h: 'Gepak', get: 'done', w: 10, check: true }
 
@@ -27,7 +28,7 @@ export const SHEETS = {
     { h: 'Gekoop', get: 'done', w: 10, check: true }],
     notes: (c) => [`Vir ${c.plan.volw} volwassenes en ${c.plan.kind} kinders, met ${c.plan.extra}% ekstra. Kinders tel nooit by alkohol nie, en babas tel nie.`] },
   spyskaart: { name: 'Spyskaart', cols: [
-    { h: 'Deel', get: 'section', w: 26, group: true }, { h: 'Gereg', get: 'title', w: 36 }, { h: 'Neute', get: (r) => (r.data.nuts ? 'Ja' : ''), w: 10 }, { h: 'Vis', get: (r) => (r.data.fish ? 'Ja' : ''), w: 10 }, { h: 'Hoeveel of notas', get: 'note', w: 40 }],
+    { h: 'Deel', get: 'section', w: 26, group: true }, { h: 'Gereg', get: 'title', w: 36 }, { h: 'Neute', get: (r) => (flagged(r, 'nuts') ? 'Ja' : ''), w: 10 }, { h: 'Vis', get: (r) => (flagged(r, 'fish') ? 'Ja' : ''), w: 10 }, { h: 'Hoeveel of notas', get: 'note', w: 40 }],
     notes: (c) => [...(c.welcome.length ? [`Welkomdrankie: ${c.welcome.join(', ')}.`] : []), ...[['Vingerete by die kerk', 'church'], ['Onthaal', 'reception']].map(([l, e]) => {
       const n = headcount(c.invitations, e)
       return `${l}: ${n.kom.volw} volwassenes en ${n.kom.kind} kinders het bevestig, ${n.moontlik.volw + n.moontlik.kind} het nog nie geantwoord nie.`

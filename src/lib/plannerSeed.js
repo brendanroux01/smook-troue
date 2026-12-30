@@ -12,6 +12,11 @@ export const PACK_SECTIONS = [
 ]
 export const GROOM_SECTIONS = ['Pak en klere', 'Bykomstighede', 'Versorging', 'Noodtassie', 'Papierwerk', 'Elektronies', 'Sentimenteel', 'Ná die onthaal']
 export const MENU_SECTIONS = ['Vingerete by die kerk', 'Spitbraai', 'Bykosse en slaaie', 'Nagereg', 'Troukoek', 'Koffie en laataand', 'Kinderspyskaart']
+// Watter bordjies by 'n gereg kan pas: vis net by regte kos, en by die troukoek net neute by die geur (nie by lae of besonderhede nie)
+export const menuFlags = (r) => {
+  if (r.section === 'Troukoek' && ['aantal lae', 'besonderhede'].includes(r.title.trim().toLowerCase())) return []
+  return ['Nagereg', 'Troukoek', 'Koffie en laataand'].includes(r.section) ? ['nuts'] : ['nuts', 'fish']
+}
 // Privaat notas van die bruidspaar. Gaste word nooit hieroor gevra nie (Brendan se besluit)
 export const DIET_SECTION = 'Dieet en allergieë'
 export const NOTE_SECTIONS = ['Dekor-idees', 'Musiekversoeke', 'Speletjies en vermaak', 'Spesiale oomblikke', 'Ander']
