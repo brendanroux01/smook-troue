@@ -3,7 +3,7 @@ import { isPlaceholderName } from './codes'
 
 export const TABLE_TYPES = [
   ['rond', 'Ronde tafel', 8],
-  ['lank', 'Lang tafel', 10],
+  ['lank', 'Lang tafel', 12],
   ['vierkant', 'Vierkantige tafel', 8],
   ['hooftafel', 'Hooftafel (een kant)', 8],
 ]
