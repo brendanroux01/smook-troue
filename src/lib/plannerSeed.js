@@ -9,6 +9,7 @@ export const PACK_SECTIONS = [
   'Trourok en klere', 'Juwele en bykomstighede', 'Hare en grimering', 'Noodtassie', 'Persoonlike sorg',
   'Papierwerk', 'Elektronies', 'Sentimenteel', 'Iets oud, nuut, geleen en blou', 'Gemak',
 ]
+export const GROOM_SECTIONS = ['Pak en klere', 'Bykomstighede', 'Versorging', 'Noodtassie', 'Papierwerk', 'Elektronies', 'Sentimenteel', 'Ná die onthaal']
 export const MENU_SECTIONS = ['Vingerete by die kerk', 'Spitbraai', 'Bykosse en slaaie', 'Nagereg', 'Troukoek', 'Koffie en laataand']
 export const NOTE_SECTIONS = ['Dekor-idees', 'Musiekversoeke', 'Speletjies en vermaak', 'Spesiale oomblikke', 'Ander']
 
@@ -97,6 +98,17 @@ const rows = [
     ],
   }),
   ...S('nota', Object.fromEntries(NOTE_SECTIONS.map((s) => [s, ['']]))),
+  // Nuwe lyste kom altyd onderaan by, sodat die id's hierbo dieselfde bly
+  ...S('paklys_bruidegom', {
+    'Pak en klere': ['Pak: baadjie en broek', 'Onderbaadjie', 'Wit hemp', 'Ekstra hemp', 'Das of strikdas', 'Formele skoene', 'Gordel of kruisbande', 'Formele sokkies en ekstra paar', 'Onderklere en onderhemp', 'Kleresak en hanger'],
+    Bykomstighede: ['Trouringe', 'Mansjetknope', 'Dasspeld', 'Sakdoek vir die baadjie', 'Knoopsgatblom', 'Horlosie', 'Sonbril', 'Beursie'],
+    Versorging: ['Skeergoed', 'Naskeermiddel', 'Kam en haarproduk', 'Reukweerder', 'Reukwater', 'Tandeborsel en tandepasta', 'Naelknipper', 'Lipbalsem', 'Eie medisyne'],
+    Noodtassie: ['Haakspelde', 'Naald, gare en ekstra knope', 'Vlekverwyderaar', 'Pluisroller', 'Skoenpolitoer en lappie', 'Pleisters', 'Pynpille', 'Sneesdoekies', 'Pepermente', 'Waterbottel en peuselhappies'],
+    Papierwerk: ['ID en huweliksdokumente', 'Beloftes', 'Toespraak', 'Draaiboek van die dag', 'Verskaffers se nommers', 'Koeverte met fooie', 'Kontant en bankkaart', 'Rybewys'],
+    Elektronies: ['Foon', 'Foonlaaier', 'Kragbank'],
+    Sentimenteel: ['Brief aan Tharina', 'Geskenk vir Tharina', 'Geskenkies vir die strooijonkers', 'Aandenking van die familie'],
+    'Ná die onthaal': ['Gemaklike skoene', 'Stel gewone klere', 'Motorsleutels', 'Sleutels of bespreking vir die trounag', 'Tas vir die wittebrood'],
+  }),
 ]
 
 export const SEED = rows.map((r, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, done: false, data: {}, ...r, position: (i + 1) * 10 }))

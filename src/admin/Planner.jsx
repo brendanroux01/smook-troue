@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../lib/api'
-import { TASK_SECTIONS, DECOR_SECTIONS, PACK_SECTIONS, MENU_SECTIONS, NOTE_SECTIONS } from '../lib/plannerSeed'
+import { TASK_SECTIONS, DECOR_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, MENU_SECTIONS, NOTE_SECTIONS } from '../lib/plannerSeed'
 import { daysLeft, isLate, num, rand, positionForTime, headcount, drinkAmount } from '../lib/planner'
 
 const VIEWS = [
@@ -11,6 +11,7 @@ const VIEWS = [
   ['spyskaart', 'Spyskaart'],
   ['draaiboek', 'Draaiboek'],
   ['paklys', 'Bruid se paklys'],
+  ['paklys_bruidegom', 'Bruidegom se paklys'],
   ['geskenk', 'Geskenke'],
   ['nota', 'Notas'],
 ]
@@ -198,6 +199,10 @@ const Decor = ({ p }) => (
 const Packing = ({ p }) => (
   <Checklist list="paklys" sections={PACK_SECTIONS} p={p} word="items gepak" addLabel="Nuwe item" columns
     extra={(r) => (r.section.startsWith('Iets oud') ? field(p, r, 'what', 'Wat gaan dit wees?') : null)} />
+)
+
+const GroomPacking = ({ p }) => (
+  <Checklist list="paklys_bruidegom" sections={GROOM_SECTIONS} p={p} word="items gepak" addLabel="Nuwe item" columns />
 )
 
 function Vendors({ p }) {
@@ -450,7 +455,7 @@ function Notes({ p }) {
   )
 }
 
-const PARTS = { taak: Tasks, verskaffer: Vendors, dekor: Decor, drank: Drinks, spyskaart: Menu, draaiboek: RunSheet, paklys: Packing, geskenk: Gifts, nota: Notes }
+const PARTS = { taak: Tasks, verskaffer: Vendors, dekor: Decor, drank: Drinks, spyskaart: Menu, draaiboek: RunSheet, paklys: Packing, paklys_bruidegom: GroomPacking, geskenk: Gifts, nota: Notes }
 
 export default function Planner({ invitations }) {
   const p = usePlanner()
