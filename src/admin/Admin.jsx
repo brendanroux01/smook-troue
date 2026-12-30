@@ -107,6 +107,8 @@ export default function Admin() {
   const [session, setSession] = useState(undefined)
   const [allowed, setAllowed] = useState(null)
   const [tab, setTab] = useState('oorsig')
+  const [part, setPart] = useState('taak') // afdeling waarmee die Beplanner oopmaak
+  const [menu, setMenu] = useState(false) // net op selfone
   const [invitations, setInvitations] = useState(null)
   const [error, setError] = useState('')
   const [needsPw, setNeedsPw] = useState(() => /type=(recovery|invite)/.test(window.location.hash) || sessionStorage.getItem('needsPw') === '1')
@@ -143,6 +145,13 @@ export default function Admin() {
     }
   }
 
+  const goTo = (k, view = 'taak') => {
+    setTab(k)
+    setPart(view)
+    setMenu(false)
+    window.scrollTo(0, 0)
+  }
+
   if (session === undefined) return <div className="admin-login"><p>Laai…</p></div>
   if (needsPw && session) return <NewPassword onDone={() => { setNeedsPw(false); sessionStorage.removeItem('needsPw'); window.history.replaceState(null, '', '/admin') }} />
   if (!session) return <Login />
@@ -160,14 +169,20 @@ export default function Admin() {
 
   return (
     <div className="admin">
-      <header className="admin-header">
+      <header className={`admin-header ${menu ? 'open' : ''}`}>
         <div className="admin-brand">
           <img src="/img/logo-cream.png" alt="" />
           <span>Tharina &amp; Jeroen · Admin</span>
         </div>
-        <nav>
+        <button className="admin-burger" aria-expanded={menu} aria-controls="admin-menu" onClick={() => setMenu(!menu)}>
+          <span>{TABS.find(([k]) => k === tab)[1]}</span>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" role="img" aria-label={menu ? 'Maak kieslys toe' : 'Maak kieslys oop'}>
+            {menu ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M4 6.5h16M4 12h16M4 17.5h16" />}
+          </svg>
+        </button>
+        <nav id="admin-menu">
           {TABS.map(([k, l]) => (
-            <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>
+            <button key={k} className={tab === k ? 'active' : ''} onClick={() => goTo(k)}>{l}</button>
           ))}
         </nav>
         <div className="admin-actions">
@@ -184,10 +199,10 @@ export default function Admin() {
           <p>Laai…</p>
         ) : (
           <>
-            {tab === 'oorsig' && <Overview invitations={invitations} goTo={setTab} />}
+            {tab === 'oorsig' && <Overview invitations={invitations} goTo={goTo} />}
             {tab === 'gaste' && <Invitations invitations={invitations} reload={reload} />}
             {tab === 'tafels' && <Seating invitations={invitations} reload={reload} />}
-            {tab === 'beplanner' && <Planner invitations={invitations} />}
+            {tab === 'beplanner' && <Planner invitations={invitations} start={part} />}
             {tab === 'fotos' && <PhotosAdmin />}
             {tab === 'instellings' && <SettingsAdmin />}
           </>

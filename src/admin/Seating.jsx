@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../lib/api'
+import Downloads from './Downloads'
+import { exportSeating } from './excel'
+import { seatingPdf } from './pdf'
 import {
   TABLE_TYPES, OBJECTS, DEFAULT_ROOM, CHAIR_R, isTable, sizeOf, chairs, clampToRoom, findSpot, nextTableNumber,
   sortTables, buildPeople, seatRow, occupancy, place, autoFill, diff,
@@ -407,6 +410,10 @@ export default function Seating({ invitations, reload }) {
   const gone = people.filter((x) => x.status === 'nee')
   const needChair = people.filter((x) => x.kind !== 'baba' && x.status !== 'nee')
   const capacity = tables.reduce((n, t) => n + t.seats, 0)
+  const seated = needChair.filter(has).length
+  const noChair = needChair.length - seated
+  const babies = people.filter((x) => x.kind === 'baba' && x.status !== 'nee')
+  const babiesOut = babies.filter((x) => !has(x)).length
   const chairsUsed = [...occ.values()].reduce((n, t) => n + t.chairs.size, 0)
   const confirmed = needChair.filter((x) => x.status === 'kom').length
 
@@ -491,6 +498,8 @@ export default function Seating({ invitations, reload }) {
     if (names.length) setFlash(`Terug na die lys: ${names.join(', ')}.`)
   }
   const removeItem = (item) => {
+    const n = isTable(item) ? (occ.get(item.id)?.chairs.size || 0) + (occ.get(item.id)?.babies.length || 0) : 0
+    if (!window.confirm(`Verwyder ${item.name}?${n ? ` ${n} ${n === 1 ? 'gas gaan' : 'gaste gaan'} terug na die lys sonder plek.` : ''}`)) return
     const seats = { ...p.seats }
     for (const x of Object.values(seats)) if (x.item_id === item.id) seats[x.id] = { ...x, item_id: null, seat: null }
     commit({ items: p.items.filter((i) => i.id !== item.id), seats })
@@ -527,6 +536,7 @@ export default function Seating({ invitations, reload }) {
     setFlash(r.left.length ? `${group.length - r.left.length} mense geplaas. Vir ${r.left.length} was daar nie meer plek nie.` : `Al ${group.length} mense is geplaas.`)
   }
   const clearAll = () => {
+    if (!window.confirm(`Maak alle stoele leeg? ${chairsUsed} mense verloor hul plek.`)) return
     const seats = Object.fromEntries(Object.values(p.seats).map((x) => [x.id, x.item_id ? { ...x, item_id: null, seat: null } : x]))
     commit({ seats })
     setDialog(null)
@@ -542,6 +552,7 @@ export default function Seating({ invitations, reload }) {
     setPicked([id])
   }
   const removeExtra = (id) => {
+    if (!window.confirm(`Verwyder ${byId.get(id)?.name} van die lys?`)) return
     const seats = { ...p.seats }
     delete seats[id]
     commit({ seats })
@@ -557,11 +568,12 @@ export default function Seating({ invitations, reload }) {
 
   return (
     <div className="sp">
-      <h1 className="sp-print-title">Tafelplassing: Tharina &amp; Jeroen, 6 Februarie 2027</h1>
+      <h1 className="sp-print-title">{view === 'plan' ? 'Tafelplassing' : 'Gaste per tafel'}: Tharina &amp; Jeroen, 6 Februarie 2027</h1>
       <div className="stats sp-stats">
         <div className="stat"><span className="stat-n">{needChair.length}</span><span className="stat-l">Benodig ’n stoel ({confirmed} bevestig)</span></div>
-        <div className="stat good"><span className="stat-n">{chairsUsed}</span><span className="stat-l">Geplaas</span></div>
-        <div className="stat warn"><span className="stat-n">{unseated.length}</span><span className="stat-l">Nog sonder plek</span></div>
+        <div className="stat good"><span className="stat-n">{seated}</span><span className="stat-l">Geplaas</span></div>
+        <div className="stat warn"><span className="stat-n">{noChair}</span><span className="stat-l">Nog sonder stoel</span></div>
+        {babies.length > 0 && <div className="stat"><span className="stat-n">{babies.length - babiesOut}/{babies.length}</span><span className="stat-l">Babas geplaas (waentjie, geen stoel)</span></div>}
         <div className="stat"><span className="stat-n">{capacity}</span><span className="stat-l">Stoele by {tables.length} tafels</span></div>
         <div className="stat"><span className="stat-n">{capacity - chairsUsed}</span><span className="stat-l">Oop stoele</span></div>
       </div>
@@ -591,13 +603,13 @@ export default function Seating({ invitations, reload }) {
         <button className="btn btn-outline btn-small" onClick={() => setDialog('vul')}>Vul outomaties</button>
         <button className="btn btn-outline btn-small" onClick={() => setDialog('voeg')}>+ Tafel of area</button>
         <button className={`btn btn-small ${layout ? 'btn-primary' : 'btn-outline'}`} onClick={() => { setLayout(!layout); setView('plan'); setPicked([]) }}>{layout ? 'Klaar geskuif' : 'Skuif tafels'}</button>
-        <button className="btn btn-outline btn-small" onClick={() => window.print()}>Druk</button>
+        <Downloads pdf={() => seatingPdf(p, occ, view === 'plan' ? stage.current.querySelector('.sp-svg') : null)} excel={() => exportSeating(invitations, p)} />
       </div>
       {flash && <p className="success sp-note" role="status">{flash}</p>}
 
       <div className="sp-main">
         <aside className="sp-side">
-          <h2>Nog sonder plek ({unseated.length})</h2>
+          <h2>Nog sonder plek ({noChair}{babiesOut ? ` en ${babiesOut} ${babiesOut === 1 ? 'baba' : 'babas'}` : ''})</h2>
           <input className="sp-search" placeholder="Soek naam…" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="sp-choices">
             {[['alle', 'Almal'], ['kom', 'Kom'], ['wag', 'Wag nog']].map(([k, l]) => <button key={k} className={`chip ${filter === k ? 'active' : ''}`} onClick={() => setFilter(k)}>{l}</button>)}
@@ -632,7 +644,7 @@ export default function Seating({ invitations, reload }) {
         </aside>
 
         <div className="sp-stage" ref={stage}>
-          <div className={view === 'plan' ? '' : 'sp-only-print'}>
+          <div hidden={view !== 'plan'}>
             <div className="sp-hint">
               <span>{layout ? 'Sleep ’n tafel of area om dit te skuif. Tik daarop om die naam, stoele of grootte te verander.' : 'Sleep ’n gas na ’n stoel of tafel, of tik eers op die gas en dan op die plek.'}</span>
               <span className="sp-zoom">
@@ -654,7 +666,7 @@ export default function Seating({ invitations, reload }) {
               </div>
             )}
           </div>
-          <div className={`sp-cards ${view === 'lys' ? '' : 'sp-only-print'}`}>
+          <div className={`sp-cards ${view === 'lys' ? 'alone' : 'sp-only-print'}`}>
             {tables.map((t) => <TableCard key={t.id} item={t} occ={occ.get(t.id)} picked={pickedSet} onSeat={onItem} />)}
             {!tables.length && <p className="muted">Nog geen tafels nie.</p>}
           </div>

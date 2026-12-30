@@ -3,15 +3,25 @@
 const S = (list, groups) => Object.entries(groups).flatMap(([section, rows]) =>
   rows.map((r) => (typeof r === 'string' ? { list, section, title: r } : { list, section, ...r })))
 
-export const TASK_SECTIONS = ['Nou dadelik', '6 tot 30 Januarie', 'Laaste week', 'Maak seker dis klaar']
+export const BUILD_SECTIONS = ['Opbou: kerk en lapa', 'Opbou: plot', 'Opbou: logistiek', 'Afbreek']
+export const TASK_SECTIONS = ['Nou dadelik', '6 tot 30 Januarie', 'Laaste week', ...BUILD_SECTIONS, 'Maak seker dis klaar']
 export const DECOR_SECTIONS = ['Kerk', 'Onthaal', 'Tafels', 'Kroeg', 'Blomme', 'Koek en nagereg', 'Borde en drukwerk', 'Beligting']
 export const PACK_SECTIONS = [
   'Trourok en klere', 'Juwele en bykomstighede', 'Hare en grimering', 'Noodtassie', 'Persoonlike sorg',
   'Papierwerk', 'Elektronies', 'Sentimenteel', 'Iets oud, nuut, geleen en blou', 'Gemak',
 ]
 export const GROOM_SECTIONS = ['Pak en klere', 'Bykomstighede', 'Versorging', 'Noodtassie', 'Papierwerk', 'Elektronies', 'Sentimenteel', 'Ná die onthaal']
-export const MENU_SECTIONS = ['Vingerete by die kerk', 'Spitbraai', 'Bykosse en slaaie', 'Nagereg', 'Troukoek', 'Koffie en laataand']
+export const MENU_SECTIONS = ['Vingerete by die kerk', 'Spitbraai', 'Bykosse en slaaie', 'Nagereg', 'Troukoek', 'Koffie en laataand', 'Kinderspyskaart']
+// Privaat notas van die bruidspaar. Gaste word nooit hieroor gevra nie (Brendan se besluit)
+export const DIET_SECTION = 'Dieet en allergieë'
 export const NOTE_SECTIONS = ['Dekor-idees', 'Musiekversoeke', 'Speletjies en vermaak', 'Spesiale oomblikke', 'Ander']
+
+// Drankies wat eers tel wanneer die bruidspaar dit self byvoeg
+export const OPTIONAL_DRINKS = [
+  { title: 'Bier', data: { min: 1, max: 2, unit: 'blikkies', who: 'volw', hint: 'Voorstel: 1 tot 2 elk. Pas aan soos julle gaste is' } },
+  { title: 'Mengeldrankies', data: { min: 1, max: 2, unit: 'glase', who: 'volw', hint: 'Voorstel: 1 tot 2 glase elk' } },
+  { title: 'Alkoholvrye vonkwyn', data: { min: 0.1667, max: 0.1667, unit: 'bottels', who: 'volw', hint: '1 glas elk, 6 glase per bottel' } },
+]
 
 const rows = [
   ...S('taak', {
@@ -109,6 +119,15 @@ const rows = [
     Sentimenteel: ['Brief aan Tharina', 'Geskenk vir Tharina', 'Geskenkies vir die strooijonkers', 'Aandenking van die familie'],
     'Ná die onthaal': ['Gemaklike skoene', 'Stel gewone klere', 'Motorsleutels', 'Sleutels of bespreking vir die trounag', 'Tas vir die wittebrood'],
   }),
+  ...S('taak', {
+    'Opbou: kerk en lapa': ['Sit die blomme by die kerk reg', 'Sit die konfetti reg', 'Stel die fotohoekie op', 'Stel die canapé-tafels op', 'Stel die koektafel op'],
+    'Opbou: plot': ['Stel die tafels op', 'Sit die stoele reg', 'Stel die ingangsboog op', 'Hang die beligting op en toets dit', 'Stel die kroeg op', 'Stel die kindertafel op'],
+    'Opbou: logistiek': ['Reël die toilette', 'Reël die parkering', 'Reël verkoeling vir kos en drank', 'Reël elektrisiteit en verlengkoorde', 'Reël vullissakke en -dromme'],
+    Afbreek: ['Ruim op by die kerk en lapa', 'Ruim op by die plot', 'Maak alles skoon', 'Besorg gehuurde en geleende toerusting terug'],
+  }),
+  // Die welkomdrankie (Brendan). Word per glas gereken; min en max is die bottels per persoon wat daaruit volg
+  ...S('drank', { '': [{ title: 'Limoncello (welkomdrankie)', position: 5, data: { glasses: 1, glass: 50, bottle: 750, min: 50 / 750, max: 50 / 750, unit: 'bottels', who: 'volw' } }] }),
 ]
 
-export const SEED = rows.map((r, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, done: false, data: {}, ...r, position: (i + 1) * 10 }))
+export const SEED = rows.map((r, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, done: false, data: {}, ...r, position: r.position ?? (i + 1) * 10 }))
+export const BUILD_TASKS = SEED.filter((r) => BUILD_SECTIONS.includes(r.section))

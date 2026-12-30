@@ -6,3 +6,4 @@ const key = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_OJCEFO4wv5nJXvh
 export const DEMO = import.meta.env.VITE_DEMO === '1' || !url || !key
 export const supabase = DEMO ? null : createClient(url, key)
 export const BUCKET = 'gaste-fotos'
+export const PLANNER_BUCKET = 'beplanner'

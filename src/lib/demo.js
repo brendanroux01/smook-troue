@@ -115,3 +115,6 @@ export async function listPlanner() { const db = load(); const p = planner(db); 
 export async function addPlannerItem(row) { const db = load(); planner(db).push(clone(row)); save(db) }
 export async function updatePlannerItem(id, patch) { const db = load(); Object.assign(planner(db).find((x) => x.id === id), clone(patch)); save(db) }
 export async function deletePlannerItem(id) { const db = load(); db.planner = planner(db).filter((x) => x.id !== id); save(db) }
+const dataUrl = (blob) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob) })
+export async function uploadPlannerFile(path, blob) { const url = await dataUrl(blob); const db = load(); (db.files ||= {})[path] = url; save(db); return path }
+export const plannerFileUrls = async (paths) => { const f = load().files || {}; return Object.fromEntries(paths.map((p) => [p, f[p]])) }

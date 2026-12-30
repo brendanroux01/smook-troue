@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import * as api from '../lib/api'
+import { fmtMoment } from '../lib/planner'
 
 const TABS = [
   ['pending', 'Wag vir goedkeuring'],
@@ -53,7 +54,7 @@ export default function PhotosAdmin() {
               <a href={p.url} target="_blank" rel="noreferrer"><img src={p.url} alt={p.caption || ''} loading="lazy" /></a>
               <figcaption>
                 {p.caption && <span>{p.caption}</span>}
-                <small className="muted">{p.uploader_name || 'Onbekend'} · {new Date(p.created_at).toLocaleString('af-ZA')}</small>
+                <small className="muted">{p.uploader_name || 'Onbekend'} · {fmtMoment(p.created_at)}</small>
               </figcaption>
               <div className="mod-actions">
                 {status !== 'approved' && <button className="btn btn-primary btn-small" onClick={() => act(p, 'approved')}>Keur goed</button>}

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../lib/api'
-import { TASK_SECTIONS, DECOR_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, MENU_SECTIONS, NOTE_SECTIONS } from '../lib/plannerSeed'
-import { daysLeft, isLate, num, rand, positionForTime, headcount, drinkAmount } from '../lib/planner'
+import { TASK_SECTIONS, BUILD_SECTIONS, BUILD_TASKS, DECOR_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, MENU_SECTIONS, DIET_SECTION, NOTE_SECTIONS, OPTIONAL_DRINKS } from '../lib/plannerSeed'
+import { daysLeft, inDays, today, isLate, num, rand, positionForTime, headcount, drinkPlan, drinkFor, perGlass, welcomeDrinks, isAlcohol, PRIORITIES, priority, DECOR_STATUS, decorStatus, decorReady } from '../lib/planner'
+import { DateField, Printed } from './fields'
+import Files from './Files'
+import Downloads from './Downloads'
+import { exportList } from './excel'
+import { plannerPdf } from './pdf'
 
 const VIEWS = [
   ['taak', 'Taaklys'],
@@ -66,7 +71,24 @@ function usePlanner() {
     show(cur.current.map((r) => (r.id === id ? { ...r, ...p } : r)))
     save(() => api.updatePlannerItem(id, p))
   }
+  const addSeed = (seed) => {
+    setError('')
+    const have = new Set(cur.current.map((r) => r.id))
+    show([...cur.current, ...seed.filter((r) => !have.has(r.id))])
+    save(() => api.addPlannerSeed(seed))
+  }
+  // Aanhegsels word eers uitgevee wanneer 'n mens nie meer kan ontdoen nie
+  const purge = (row) => {
+    const paths = (row.data.files || []).map((f) => f.path)
+    if (paths.length) save(() => (cur.current.some((r) => r.id === row.id) ? null : api.deletePlannerFiles(paths).catch(() => {})))
+  }
+  const setFiles = (id, fn) => {
+    const row = cur.current.find((r) => r.id === id)
+    if (row) update(id, { data: { files: fn(row.data.files || []) } })
+  }
   const remove = (row) => {
+    if (!window.confirm(`Verwyder “${row.title || row.section || 'hierdie item'}”?`)) return
+    if (removed) purge(removed)
     setError('')
     show(cur.current.filter((r) => r.id !== row.id))
     setRemoved(row)
@@ -76,17 +98,24 @@ function usePlanner() {
 
   useEffect(() => {
     if (!removed) return
-    const t = setTimeout(() => setRemoved(null), 10000)
+    const t = setTimeout(() => { purge(removed); setRemoved(null) }, 10000)
     return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [removed])
 
-  return { rows, error, saving: pending > 0, add, update, remove, removed, undo }
+  // Wat tans op die skerm gefiltreer is, sodat 'n aflaai dieselfde rye het
+  const match = useRef(null)
+  const exportRows = (list) => cur.current.filter((r) => r.list !== list || r.section === 'opset' || !match.current || match.current(r))
+
+  return { rows, error, match, exportRows, saving: pending > 0, add, addSeed, update, setFiles, remove, removed, undo }
 }
 
 // ---------- Boustene ----------
 
 // Stoor kort nadat die tikwerk ophou, en altyd wanneer die veld verlaat word
+// Die naam van 'n item (bp-title) loop oor na 'n volgende reël as dit te lank vir die skerm is
 function Text({ value, onSave, area, late, label, ...rest }) {
+  const wrap = rest.className === 'bp-title'
   const [v, setV] = useState(value ?? '')
   const st = useRef({})
   st.current = { ...st.current, v, value: value ?? '', onSave }
@@ -103,25 +132,15 @@ function Text({ value, onSave, area, late, label, ...rest }) {
     clearTimeout(st.current.t)
     if (!late) st.current.t = setTimeout(flush, 700)
   }
-  const Tag = area ? 'textarea' : 'input'
+  const Tag = area || wrap ? 'textarea' : 'input'
   return (
     <>
-      <Tag {...rest} aria-label={label} placeholder={rest.placeholder ?? label} value={v} onChange={change} onBlur={flush}
-        onKeyDown={(e) => { if (!area && e.key === 'Enter') e.target.blur() }} />
+      <Tag {...(wrap ? { rows: 1 } : {})} {...rest} aria-label={label} placeholder={rest.placeholder ?? label} value={v} onChange={change} onBlur={flush}
+        onKeyDown={(e) => { if (!area && e.key === 'Enter') { e.preventDefault(); e.target.blur() } }} />
       <Printed>{v}</Printed>
     </>
   )
 }
-
-// 'n Invoerveld kan nie op papier na 'n tweede reël oorloop nie, so die druk wys gewone teks in die plek daarvan
-const Printed = ({ children }) => (children ? <span className="bp-p" aria-hidden="true">{children}</span> : null)
-
-const DateField = ({ value, onSave, ...rest }) => (
-  <>
-    <input type="date" {...rest} value={value || ''} onChange={(e) => onSave(e.target.value)} />
-    <Printed>{value && value.split('-').reverse().join('/')}</Printed>
-  </>
-)
 
 const Remove = ({ row, p }) => (
   <button type="button" className="bp-x" aria-label={`Verwyder ${row.title || row.section || 'item'}`} title="Verwyder" onClick={() => p.remove(row)}>×</button>
@@ -147,28 +166,40 @@ const Bar = ({ rows, word }) => {
   )
 }
 
+const isOpen = (r) => !r.done
+function useMatch(p, fn) {
+  useEffect(() => {
+    p.match.current = fn
+    return () => { p.match.current = null }
+  })
+}
+
 // Afmerklys in groepe. `extra` wys die ekstra velde van een ry
-function Checklist({ list, sections, p, word, addLabel, extra, columns }) {
+function Checklist({ list, sections, p, word, addLabel, extra, columns, filter, tools, check = true }) {
   const [open, setOpen] = useState(false)
   const all = p.rows.filter((r) => r.list === list)
+  useMatch(p, filter || (open ? isOpen : null))
   const names = [...sections, ...new Set(all.map((r) => r.section).filter((s) => !sections.includes(s)))]
   return (
     <>
       <div className="bp-top">
         <Bar rows={all} word={word} />
-        <button className={`chip ${open ? 'active' : ''}`} aria-pressed={open} onClick={() => setOpen(!open)}>Net wat oop is</button>
+        {!tools && <button className={`chip ${open ? 'active' : ''}`} aria-pressed={open} onClick={() => setOpen(!open)}>Net wat oop is</button>}
       </div>
-      <div className={columns ? 'bp-columns' : ''}>
+      {tools}
+      {filter && !all.some(filter) && <p className="muted">Niks pas by hierdie keuse nie.</p>}
+      <div className={columns ? `bp-columns ${check ? '' : 'one'}` : ''}>
         {names.map((s) => {
           const rows = all.filter((r) => r.section === s)
-          const shown = open ? rows.filter((r) => !r.done) : rows
+          const shown = filter ? rows.filter(filter) : open ? rows.filter((r) => !r.done) : rows
+          if (filter && !shown.length) return null
           return (
             <section className="admin-card bp-group" key={s}>
               <h2>{s} <small>{rows.filter((r) => r.done).length}/{rows.length}</small></h2>
               <ul className="bp-list">
                 {shown.map((r) => (
                   <li key={r.id} className={`${r.done ? 'done' : ''} ${isLate(r) ? 'late' : ''}`}>
-                    <input type="checkbox" checked={r.done} aria-label={`${r.title}: klaar`} onChange={(e) => p.update(r.id, { done: e.target.checked })} />
+                    {check && <input type="checkbox" checked={r.done} aria-label={`${r.title}: klaar`} onChange={(e) => p.update(r.id, { done: e.target.checked })} />}
                     <div className="bp-main">
                       <Text className="bp-title" value={r.title} label="Beskrywing" onSave={(title) => p.update(r.id, { title })} />
                       {r.data.hint && <span className="muted small">{r.data.hint}</span>}
@@ -179,7 +210,7 @@ function Checklist({ list, sections, p, word, addLabel, extra, columns }) {
                 ))}
               </ul>
               {open && !shown.length && <p className="muted small">Alles hier is klaar.</p>}
-              <Add label={addLabel} onAdd={(title) => p.add({ list, section: s, title })} />
+              {!filter && <Add label={addLabel} onAdd={(title) => p.add({ list, section: s, title })} />}
             </section>
           )
         })}
@@ -194,22 +225,88 @@ const mense = (v, k) => `${v} ${v === 1 ? 'volwassene' : 'volwassenes'} en ${k} 
 
 // ---------- Die dele ----------
 
+const NO_ONE = ' '
+const DUE = [['alle', 'Enige datum'], ['verby', 'Datum verby'], ['7', 'Volgende 7 dae'], ['30', 'Volgende 30 dae'], ['geen', 'Sonder datum']]
+
 function Tasks({ p }) {
+  const [f, setF] = useState({ who: '', due: 'alle', prio: '', status: '' })
+  const all = p.rows.filter((r) => r.list === 'taak')
+  const names = [...new Map(all.map((r) => (r.data.who || '').trim()).filter(Boolean).map((n) => [n.toLowerCase(), n])).values()].sort((a, b) => a.localeCompare(b, 'af'))
+  const active = f.who || f.due !== 'alle' || f.prio || f.status
+  const match = (r) => {
+    const { due } = r.data
+    if (f.who && (r.data.who || '').trim().toLowerCase() !== f.who.trim().toLowerCase()) return false
+    if (f.prio && priority(r) !== f.prio) return false
+    if (f.status && r.done !== (f.status === 'klaar')) return false
+    if (f.due === 'geen') return !due
+    if (f.due === 'verby') return isLate(r)
+    if (f.due !== 'alle') return !!due && due >= today() && due <= inDays(Number(f.due))
+    return true
+  }
+  const pick = (k, label, options) => (
+    <label key={k}><span>{label}</span>
+      <select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+    </label>
+  )
+  const noBuild = !all.some((r) => BUILD_SECTIONS.includes(r.section))
   return (
-    <Checklist list="taak" sections={TASK_SECTIONS} p={p} word="take klaar" addLabel="Nuwe taak" extra={(r) => (
-      <>
-        {field(p, r, 'who', 'Wie')}
-        <DateField className={`bp-due ${r.data.due ? '' : 'empty'}`} value={r.data.due} title="Teen wanneer" aria-label={`${r.title}: teen wanneer`} onSave={(due) => p.update(r.id, { data: { due } })} />
-      </>
-    )} />
+    <>
+      {noBuild && (
+        <section className="admin-card bp-screen">
+          <h2>Opbou en afbreek</h2>
+          <p>Hier is {BUILD_TASKS.length} voorgestelde take vir die kerk en lapa, die plot, logistiek en die afbreek. Julle kan dit daarna verander of verwyder.</p>
+          <button className="btn btn-primary btn-small" onClick={() => p.addSeed(BUILD_TASKS)}>Voeg die take by</button>
+        </section>
+      )}
+      <Checklist list="taak" sections={TASK_SECTIONS} p={p} word="take klaar" addLabel="Nuwe taak" filter={active ? match : null}
+        tools={(
+          <div className="bp-filters">
+            {pick('who', 'Wie', [['', 'Almal'], ...names.map((n) => [n, n]), [NO_ONE, 'Nog niemand']])}
+            {pick('due', 'Sperdatum', DUE)}
+            {pick('prio', 'Prioriteit', [['', 'Alle'], ...PRIORITIES])}
+            {pick('status', 'Status', [['', 'Alle'], ['oop', 'Oop'], ['klaar', 'Klaar']])}
+            {active && <button className="link-btn" onClick={() => setF({ who: '', due: 'alle', prio: '', status: '' })}>Wys alles</button>}
+          </div>
+        )}
+        extra={(r) => (
+          <>
+            {field(p, r, 'who', 'Wie')}
+            <DateField className={`bp-due ${r.data.due ? '' : 'empty'}`} value={r.data.due} label="Teen wanneer" onSave={(due) => p.update(r.id, { data: { due } })} />
+            {field(p, r, 'time', 'Tyd')}
+            <select className={`bp-prio ${priority(r)}`} value={priority(r)} aria-label={`${r.title}: prioriteit`} title="Prioriteit" onChange={(e) => p.update(r.id, { data: { prio: e.target.value } })}>
+              {PRIORITIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+            {priority(r) === 'hoog' && <Printed>Hoog</Printed>}
+            {field(p, r, 'note', 'Nota')}
+          </>
+        )} />
+    </>
   )
 }
 
-const Decor = ({ p }) => (
-  <Checklist list="dekor" sections={DECOR_SECTIONS} p={p} word="items gereed" addLabel="Nuwe item" columns extra={(r) => (
-    <>{field(p, r, 'qty', 'Hoeveel')}{field(p, r, 'who', 'Wie bring')}</>
-  )} />
-)
+function Decor({ p }) {
+  const [only, setOnly] = useState('')
+  const all = p.rows.filter((r) => r.list === 'dekor')
+  return (
+    <Checklist list="dekor" sections={DECOR_SECTIONS} p={p} word="items gereed of opgestel" addLabel="Nuwe item" columns check={false}
+      filter={only ? (r) => decorStatus(r) === only : null}
+      tools={(
+        <div className="bp-chips">
+          <button className={`chip ${only ? '' : 'active'}`} aria-pressed={!only} onClick={() => setOnly('')}>Alles ({all.length})</button>
+          {DECOR_STATUS.map(([k, l]) => <button key={k} className={`chip ${only === k ? 'active' : ''}`} aria-pressed={only === k} onClick={() => setOnly(k)}>{l} ({all.filter((r) => decorStatus(r) === k).length})</button>)}
+        </div>
+      )}
+      extra={(r) => (
+        <>
+          {field(p, r, 'qty', 'Hoeveel')}{field(p, r, 'who', 'Wie bring')}
+          <select className={`bp-status ${decorStatus(r)}`} value={decorStatus(r)} aria-label={`${r.title}: status`} title="Status" onChange={(e) => p.update(r.id, { done: decorReady(e.target.value), data: { status: e.target.value } })}>
+            {DECOR_STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+          <Printed>{DECOR_STATUS.find(([k]) => k === decorStatus(r))[1]}</Printed>
+        </>
+      )} />
+  )
+}
 
 const Packing = ({ p }) => (
   <Checklist list="paklys" sections={PACK_SECTIONS} p={p} word="items gepak" addLabel="Nuwe item" columns
@@ -241,6 +338,8 @@ function Vendors({ p }) {
                 {r.data.phone && <a className="btn btn-outline btn-small" href={`tel:${r.data.phone.replace(/[^\d+]/g, '')}`}>Bel</a>}
               </div>
               {field(p, r, 'email', 'E-pos', { type: 'email' })}
+              <label><span className="bp-label">Aankomstyd op die troudag</span>{field(p, r, 'arrive', 'Aankomstyd', { placeholder: 'Bv. 09:30' })}</label>
+              <label><span className="bp-label">Wat hulle doen (diensomvang)</span>{field(p, r, 'scope', 'Diensomvang', { area: true, rows: 2, placeholder: 'Bv. spitbraai, bykosse en opdien vir 120' })}</label>
               <label className="bp-check">
                 <input type="checkbox" checked={r.done} onChange={(e) => p.update(r.id, { done: e.target.checked })} /> Ten volle betaal
               </label>
@@ -248,13 +347,14 @@ function Vendors({ p }) {
                 <>
                   <div className="bp-pay">
                     <label><span>Nog te betaal (R)</span>{field(p, r, 'owed', 'Bedrag', { inputMode: 'decimal' })}</label>
-                    <label><span>Teen wanneer</span><DateField value={r.data.due} onSave={(due) => p.update(r.id, { data: { due } })} /></label>
+                    <label><span>Teen wanneer</span><DateField value={r.data.due} label="Betaal teen" onSave={(due) => p.update(r.id, { data: { due } })} /></label>
                   </div>
                   {r.data.owed && owed === null && <p className="error small">Tik net ’n bedrag, bv. 3500.</p>}
                   {owed > 0 && <p className={`small ${isLate(r) ? 'error' : 'note'}`}>{rand(owed)} moet nog betaal word{isLate(r) ? ', en die datum is verby' : ''}.</p>}
                 </>
               )}
               {field(p, r, 'note', 'Notas', { area: true, rows: 2 })}
+              <Files files={r.data.files} change={(fn) => p.setFiles(r.id, fn)} label="Heg kwotasie aan" />
             </section>
           )
         })}
@@ -264,16 +364,12 @@ function Vendors({ p }) {
   )
 }
 
-const isAlcohol = (t) => /wyn|sjampanje|bier|cider|sider|brandewyn|whisk|\bgin\b|vodka|\brum\b|likeur|alkohol/i.test(t.replace(/gemmerbier|wortelbier|alkoholvry\S*/gi, ''))
-
 function Drinks({ p, invitations }) {
   const rows = p.rows.filter((r) => r.list === 'drank' && r.section !== 'opset')
-  const setup = p.rows.find((r) => r.list === 'drank' && r.section === 'opset')
-  const o = { basis: 'moontlik', volw: '', kind: '', extra: '0', ...setup?.data }
+  const more = OPTIONAL_DRINKS.filter((d) => !rows.some((r) => r.title.trim().toLowerCase() === d.title.toLowerCase()))
+  const plan = drinkPlan(p.rows, invitations)
+  const { setup, o, volw, kind } = plan
   const setO = (data) => (setup ? p.update(setup.id, { data }) : p.add({ list: 'drank', section: 'opset', position: 0, data }))
-  const h = headcount(invitations, 'reception')
-  const volw = o.basis === 'self' ? Math.round(num(o.volw) ?? 0) : h.kom.volw + (o.basis === 'moontlik' ? h.moontlik.volw : 0)
-  const kind = o.basis === 'self' ? Math.round(num(o.kind) ?? 0) : h.kom.kind + (o.basis === 'moontlik' ? h.moontlik.kind : 0)
   const fmt = (n) => (n == null ? '' : String(n).replace('.', ','))
   return (
     <>
@@ -292,11 +388,11 @@ function Drinks({ p, invitations }) {
         )}
         <p><strong>{mense(volw, kind)}</strong>. Kinders tel net by drankies waar “Tel kinders ook” gemerk is, nooit by wyn nie. Babas tel nie.</p>
         <label className="bp-inline"><span>Ekstra vir ingeval (%)</span><Text value={o.extra} label="Ekstra persentasie" inputMode="numeric" onSave={(v) => setO({ extra: v })} /></label>
-        <p className="muted small">Die gids stel 10 tot 20% ekstra voor. Gaste bring hul eie sterk drank, so dit is nie hier ingereken nie.</p>
+        <p className="muted small">Die gids stel 10 tot 20% ekstra voor. Gaste bring hul eie sterk drank, so dit is nie hier ingereken nie, tensy julle dit hier onder byvoeg.</p>
       </section>
       <div className="bp-cards">
         {rows.map((r) => {
-          const a = drinkAmount(isAlcohol(r.title) ? { ...r.data, who: 'volw' } : r.data, volw, kind, num(o.extra) ?? 0)
+          const a = drinkFor(r, plan)
           return (
             <section className="admin-card bp-card" key={r.id}>
               <div className="bp-card-top">
@@ -304,13 +400,15 @@ function Drinks({ p, invitations }) {
                 <Remove row={r} p={p} />
               </div>
               <p className="bp-amount">{a ? <>{a[0] === a[1] ? a[0] : `${a[0]} tot ${a[1]}`} <small>{r.data.unit}</small></> : <small>Vul in hoeveel per persoon</small>}</p>
-              {r.data.hint && <p className="muted small">{r.data.hint}</p>}
+              {r.data.hint && !('glass' in r.data) && <p className="muted small">{r.data.hint}</p>}
               <div className="bp-pay bp-three">
-                {['min', 'max'].map((k) => (
+                {'glass' in r.data ? [['glasses', 'Glase p.p.', 'Glase per persoon'], ['glass', 'Glas (ml)', 'Grootte van glas in ml'], ['bottle', 'Bottel (ml)', 'Grootte van bottel in ml']].map(([k, l, full]) => (
+                  <label key={k}><span>{l}</span><Text value={fmt(r.data[k])} label={full} placeholder="0" inputMode="decimal" onSave={(v) => p.update(r.id, { data: perGlass(r.data, { [k]: num(v) }) })} /></label>
+                )) : ['min', 'max'].map((k) => (
                   <label key={k}><span>{k === 'min' ? 'Minste p.p.' : 'Meeste p.p.'}</span>
                     <Text value={fmt(r.data[k])} label={k === 'min' ? 'Minste per persoon' : 'Meeste per persoon'} placeholder="0" inputMode="decimal" onSave={(v) => p.update(r.id, { data: { [k]: num(v) } })} /></label>
                 ))}
-                <label><span>Eenheid</span>{field(p, r, 'unit', 'Eenheid')}</label>
+                {!('glass' in r.data) && <label><span>Eenheid</span>{field(p, r, 'unit', 'Eenheid')}</label>}
               </div>
               {!isAlcohol(r.title) && <label className="bp-check"><input type="checkbox" checked={r.data.who === 'almal'} onChange={(e) => p.update(r.id, { data: { who: e.target.checked ? 'almal' : 'volw' } })} /> Tel kinders ook</label>}
               <label className="bp-check"><input type="checkbox" checked={r.done} onChange={(e) => p.update(r.id, { done: e.target.checked })} /> Gekoop</label>
@@ -318,13 +416,22 @@ function Drinks({ p, invitations }) {
           )
         })}
       </div>
-      <section className="admin-card"><h2>Nog ’n drankie</h2><Add label="Bv. Bier of appelsap" onAdd={(title) => p.add({ list: 'drank', title, data: { min: null, max: null, unit: 'bottels' } })} /></section>
+      {more.length > 0 && (
+        <section className="admin-card bp-screen">
+          <h2>Opsionele drankies</h2>
+          <p className="muted small">Dit tel eers wanneer julle dit byvoeg. Die hoeveelhede is net ’n beginpunt.</p>
+          <div className="bp-chips">{more.map((d) => <button key={d.title} className="chip" onClick={() => p.add({ list: 'drank', ...d })}>+ {d.title}</button>)}</div>
+        </section>
+      )}
+      <section className="admin-card"><h2>Nog ’n drankie</h2><Add label="Bv. appelsap" onAdd={(title) => p.add({ list: 'drank', title, data: { min: null, max: null, unit: 'bottels' } })} /></section>
     </>
   )
 }
 
 function Menu({ p, invitations }) {
   const rows = p.rows.filter((r) => r.list === 'spyskaart')
+  const kids = headcount(invitations, 'reception')
+  const welcome = welcomeDrinks(p.rows)
   const line = (h) => `${mense(h.kom.volw, h.kom.kind)} het bevestig. ${h.moontlik.volw + h.moontlik.kind} het nog nie geantwoord nie.`
   return (
     <>
@@ -332,12 +439,14 @@ function Menu({ p, invitations }) {
         <h2>Hoeveel mense eet?</h2>
         <p><strong>Vingerete by die kerk:</strong> {line(headcount(invitations, 'church'))}</p>
         <p><strong>Onthaal:</strong> {line(headcount(invitations, 'reception'))}</p>
+        {welcome.length > 0 && <p><strong>Welkomdrankie:</strong> {welcome.join(', ')}</p>}
         <p className="muted small">Merk geregte met neute of vis, sodat julle weet watter bordjies om te maak.</p>
       </section>
       <div className="bp-columns">
         {MENU_SECTIONS.map((s) => (
           <section className="admin-card bp-group" key={s}>
             <h2>{s}</h2>
+            {s === 'Kinderspyskaart' && <p className="small muted">{kids.kom.kind} {kids.kom.kind === 1 ? 'kind' : 'kinders'} het vir die onthaal bevestig, {kids.moontlik.kind} het nog nie geantwoord nie.</p>}
             <ul className="bp-list">
               {rows.filter((r) => r.section === s).map((r) => (
                 <li key={r.id}>
@@ -358,6 +467,20 @@ function Menu({ p, invitations }) {
           </section>
         ))}
       </div>
+      <section className="admin-card bp-diet">
+        <h2>{DIET_SECTION}</h2>
+        <p className="muted small">Net julle eie notas. Gaste sien dit nie en word nie daaroor gevra nie.</p>
+        <ul className="bp-list">
+          {rows.filter((r) => r.section === DIET_SECTION).map((r) => (
+            <li key={r.id}>
+              <div className="bp-main"><Text className="bp-title" value={r.title} label="Vir wie" onSave={(title) => p.update(r.id, { title })} /></div>
+              <div className="bp-extra">{field(p, r, 'note', 'Dieet of allergie')}</div>
+              <Remove row={r} p={p} />
+            </li>
+          ))}
+        </ul>
+        <Add label="Vir wie?" onAdd={(title) => p.add({ list: 'spyskaart', section: DIET_SECTION, title })} />
+      </section>
     </>
   )
 }
@@ -387,12 +510,12 @@ function RunSheet({ p }) {
           <li key={r.id}>
             <Text className="bp-time" late value={r.data.time} label="Tyd" onSave={(t) => p.update(r.id, { data: { time: t.trim() }, ...(/^\d{1,2}:\d{2}$/.test(t.trim()) ? { position: positionForTime(rows.filter((x) => x.id !== r.id), t.trim()) } : {}) })} />
             <div className="bp-main"><Text className="bp-title" value={r.title} label="Wat gebeur" onSave={(t) => p.update(r.id, { title: t })} /></div>
-            <div className="bp-extra">{field(p, r, 'who', 'Wie')}{field(p, r, 'note', 'Notas')}</div>
             <span className="bp-move">
               <button type="button" disabled={i === 0} aria-label={`Skuif ${r.title} op`} onClick={() => swap(i, i - 1)}>▲</button>
               <button type="button" disabled={i === rows.length - 1} aria-label={`Skuif ${r.title} af`} onClick={() => swap(i, i + 1)}>▼</button>
             </span>
             <Remove row={r} p={p} />
+            <div className="bp-extra">{field(p, r, 'place', 'Ligging')}{field(p, r, 'who', 'Verantwoordelik')}{field(p, r, 'phone', 'Kontaknommer', { type: 'tel' })}{field(p, r, 'note', 'Notas')}</div>
           </li>
         ))}
       </ul>
@@ -411,6 +534,7 @@ function Gifts({ p, invitations }) {
   const [other, setOther] = useState('')
   const [gift, setGift] = useState('')
   const [open, setOpen] = useState(false)
+  useMatch(p, open ? isOpen : null)
   const names = new Map(invitations.map((i) => [i.id, i.household]))
   const from = (r) => names.get(r.data.invitation_id) || r.data.from
   const add = (e) => {
@@ -437,12 +561,12 @@ function Gifts({ p, invitations }) {
       </form>
       {rows.length > 0 && (
         <section className="admin-card">
-          <div className="bp-top"><Bar rows={rows} word="bedank" /><button className={`chip ${open ? 'active' : ''}`} aria-pressed={open} onClick={() => setOpen(!open)}>Moet nog bedank word</button></div>
+          <div className="bp-top"><Bar rows={rows} word="dankieboodskappe gestuur" /><button className={`chip ${open ? 'active' : ''}`} aria-pressed={open} onClick={() => setOpen(!open)}>Moet nog bedank word</button></div>
           <ul className="bp-list">
             {rows.filter((r) => !open || !r.done).map((r) => (
               <li key={r.id}>
                 <div className="bp-main"><strong>{from(r)}</strong><Text value={r.title} label="Geskenk" onSave={(title) => p.update(r.id, { title })} /></div>
-                <label className="bp-check"><input type="checkbox" checked={r.done} onChange={(e) => p.update(r.id, { done: e.target.checked })} /> Bedank</label>
+                <label className="bp-check"><input type="checkbox" checked={r.done} onChange={(e) => p.update(r.id, { done: e.target.checked })} /> Dankieboodskap gestuur</label>
                 <Remove row={r} p={p} />
               </li>
             ))}
@@ -463,6 +587,7 @@ function Notes({ p }) {
           <section className="admin-card bp-group" key={s}>
             <h2>{s}</h2>
             <Text area rows={7} value={r?.data.text} label={s} placeholder="Tik hier…" onSave={(text) => (r ? p.update(r.id, { data: { text } }) : p.add({ list: 'nota', section: s, data: { text } }))} />
+            {r && <Files files={r.data.files} change={(fn) => p.setFiles(r.id, fn)} label="Voeg foto’s by" imagesOnly />}
           </section>
         )
       })}
@@ -472,9 +597,9 @@ function Notes({ p }) {
 
 const PARTS = { taak: Tasks, verskaffer: Vendors, dekor: Decor, drank: Drinks, spyskaart: Menu, draaiboek: RunSheet, paklys: Packing, paklys_bruidegom: GroomPacking, geskenk: Gifts, nota: Notes }
 
-export default function Planner({ invitations }) {
+export default function Planner({ invitations, start = 'taak' }) {
   const p = usePlanner()
-  const [view, setView] = useState('taak')
+  const [view, setView] = useState(start)
   const Part = PARTS[view]
   const label = useMemo(() => VIEWS.find(([k]) => k === view)[1], [view])
   return (
@@ -482,8 +607,12 @@ export default function Planner({ invitations }) {
       <div className="bp-head">
         <h1>{label}</h1>
         <span className="muted small" role="status">{p.saving ? 'Stoor…' : p.rows ? 'Alles gestoor' : ''}</span>
-        <button className="btn btn-outline btn-small" onClick={() => window.print()}>Druk</button>
+        {p.rows && <Downloads pdf={() => plannerPdf(view, p.exportRows(view), invitations)} excel={() => exportList(view, p.exportRows(view), invitations)} />}
       </div>
+      <label className="bp-pick">
+        <span className="sr-only">Kies ’n afdeling</span>
+        <select value={view} onChange={(e) => setView(e.target.value)}>{VIEWS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      </label>
       <nav className="bp-tabs" aria-label="Beplanner">
         {VIEWS.map(([k, l]) => <button key={k} className={`chip ${view === k ? 'active' : ''}`} aria-current={view === k ? 'page' : undefined} onClick={() => setView(k)}>{l}</button>)}
       </nav>
