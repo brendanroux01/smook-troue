@@ -47,9 +47,8 @@ export function headcount(invitations, event) {
   return out
 }
 
-export function drinkAmount(d, volw, kind, extra = 0) {
+export function drinkAmount(d, people, extra = 0) {
   if (d.min == null && d.max == null) return null
-  const people = d.who === 'almal' ? volw + kind : volw
   const f = (x) => Math.ceil(Math.round(people * x * (1 + extra / 100) * 100) / 100)
   const a = f(d.min ?? d.max), b = f(d.max ?? d.min)
   return [Math.min(a, b), Math.max(a, b)]

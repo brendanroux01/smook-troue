@@ -247,16 +247,15 @@ function Vendors({ p }) {
 function Drinks({ p, invitations }) {
   const rows = p.rows.filter((r) => r.list === 'drank' && r.section !== 'opset')
   const setup = p.rows.find((r) => r.list === 'drank' && r.section === 'opset')
-  const o = { basis: 'moontlik', volw: '', kind: '', extra: '0', ...setup?.data }
+  const o = { basis: 'moontlik', volw: '', extra: '0', ...setup?.data }
   const setO = (data) => (setup ? p.update(setup.id, { data }) : p.add({ list: 'drank', section: 'opset', position: 0, data }))
   const h = headcount(invitations, 'reception')
   const volw = o.basis === 'self' ? Math.round(num(o.volw) ?? 0) : h.kom.volw + (o.basis === 'moontlik' ? h.moontlik.volw : 0)
-  const kind = o.basis === 'self' ? Math.round(num(o.kind) ?? 0) : h.kom.kind + (o.basis === 'moontlik' ? h.moontlik.kind : 0)
   const fmt = (n) => (n == null ? '' : String(n).replace('.', ','))
   return (
     <>
       <section className="admin-card">
-        <h2>Vir hoeveel mense by die onthaal?</h2>
+        <h2>Vir hoeveel volwassenes by die onthaal?</h2>
         <div className="bp-chips">
           {[['moontlik', 'Almal wat dalk kom'], ['kom', 'Net wie bevestig het'], ['self', 'Vul self in']].map(([k, l]) => (
             <button key={k} className={`chip ${o.basis === k ? 'active' : ''}`} aria-pressed={o.basis === k} onClick={() => setO({ basis: k })}>{l}</button>
@@ -265,23 +264,22 @@ function Drinks({ p, invitations }) {
         {o.basis === 'self' && (
           <div className="bp-pay">
             <label><span>Volwassenes</span><Text value={o.volw} label="Volwassenes" inputMode="numeric" onSave={(v) => setO({ volw: v })} /></label>
-            <label><span>Kinders</span><Text value={o.kind} label="Kinders" inputMode="numeric" onSave={(v) => setO({ kind: v })} /></label>
           </div>
         )}
-        <p><strong>{mense(volw, kind)}</strong>. Babas tel nie.</p>
+        <p><strong>{volw} {volw === 1 ? 'volwassene' : 'volwassenes'}</strong>. Kinders en babas word nie getel nie.</p>
         <label className="bp-inline"><span>Ekstra vir ingeval (%)</span><Text value={o.extra} label="Ekstra persentasie" inputMode="numeric" onSave={(v) => setO({ extra: v })} /></label>
         <p className="muted small">Die gids stel 10 tot 20% ekstra voor. Gaste bring hul eie sterk drank, so dit is nie hier ingereken nie.</p>
       </section>
       <div className="bp-cards">
         {rows.map((r) => {
-          const a = drinkAmount(r.data, volw, kind, num(o.extra) ?? 0)
+          const a = drinkAmount(r.data, volw, num(o.extra) ?? 0)
           return (
             <section className="admin-card bp-card" key={r.id}>
               <div className="bp-card-top">
                 <Text className="bp-heading" value={r.title} label="Drankie" onSave={(title) => p.update(r.id, { title })} />
                 <Remove row={r} p={p} />
               </div>
-              <p className="bp-amount">{a ? <>{a[0] === a[1] ? a[0] : `${a[0]} tot ${a[1]}`} <small>{r.data.unit}</small></> : <small>Vul in hoeveel per persoon</small>}</p>
+              <p className="bp-amount">{a ? <>{a[0] === a[1] ? a[0] : `${a[0]} tot ${a[1]}`} <small>{r.data.unit}</small></> : <small>Vul in hoeveel per volwassene</small>}</p>
               {r.data.hint && <p className="muted small">{r.data.hint}</p>}
               <div className="bp-pay bp-three">
                 {['min', 'max'].map((k) => (
@@ -290,13 +288,12 @@ function Drinks({ p, invitations }) {
                 ))}
                 <label><span>Eenheid</span>{field(p, r, 'unit', 'Eenheid')}</label>
               </div>
-              <label className="bp-check"><input type="checkbox" checked={r.data.who === 'almal'} onChange={(e) => p.update(r.id, { data: { who: e.target.checked ? 'almal' : 'volw' } })} /> Tel kinders ook</label>
               <label className="bp-check"><input type="checkbox" checked={r.done} onChange={(e) => p.update(r.id, { done: e.target.checked })} /> Gekoop</label>
             </section>
           )
         })}
       </div>
-      <section className="admin-card"><h2>Nog ’n drankie</h2><Add label="Bv. Bier of appelsap" onAdd={(title) => p.add({ list: 'drank', title, data: { min: null, max: null, unit: 'bottels', who: 'volw' } })} /></section>
+      <section className="admin-card"><h2>Nog ’n drankie</h2><Add label="Bv. Bier of appelsap" onAdd={(title) => p.add({ list: 'drank', title, data: { min: null, max: null, unit: 'bottels' } })} /></section>
     </>
   )
 }

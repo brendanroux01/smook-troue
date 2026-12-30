@@ -86,14 +86,14 @@ const rows = [
     ],
   }),
   ...S('spyskaart', { Spitbraai: ['Spitbraai'], Troukoek: ['Geur', 'Aantal lae', 'Besonderhede'] }),
-  // min en max is per persoon. who: volw = net volwassenes, almal = ook kinders (nie babas nie)
+  // min en max is per volwassene; kinders word nie by drank getel nie (Brendan, 30 Des)
   ...S('drank', {
     '': [
-      { title: 'Wyn', data: { min: 0.5, max: 1, unit: 'bottels', who: 'volw', hint: '750 ml, omtrent 5 glase per bottel' } },
-      { title: 'Vonkwyn vir die heildronk', data: { min: 0.1667, max: 0.1667, unit: 'bottels', who: 'volw', hint: '1 glas elk, 6 glase per bottel' } },
-      { title: 'Koeldrank', data: { min: null, max: null, unit: 'liter', who: 'almal', hint: 'Vul self in hoeveel liter per persoon' } },
-      { title: 'Water', data: { min: null, max: null, unit: 'liter', who: 'almal', hint: 'Vul self in hoeveel liter per persoon' } },
-      { title: 'Ys', data: { min: 0.45, max: 0.9, unit: 'kg', who: 'almal', hint: 'Februarie is warm, so beplan liewer meer' } },
+      { title: 'Wyn', data: { min: 0.5, max: 1, unit: 'bottels', hint: '750 ml, omtrent 5 glase per bottel' } },
+      { title: 'Vonkwyn vir die heildronk', data: { min: 0.1667, max: 0.1667, unit: 'bottels', hint: '1 glas elk, 6 glase per bottel' } },
+      { title: 'Koeldrank', data: { min: null, max: null, unit: 'liter', hint: 'Vul self in hoeveel liter per volwassene' } },
+      { title: 'Water', data: { min: null, max: null, unit: 'liter', hint: 'Vul self in hoeveel liter per volwassene' } },
+      { title: 'Ys', data: { min: 0.45, max: 0.9, unit: 'kg', hint: 'Februarie is warm, so beplan liewer meer' } },
     ],
   }),
   ...S('nota', Object.fromEntries(NOTE_SECTIONS.map((s) => [s, ['']]))),
