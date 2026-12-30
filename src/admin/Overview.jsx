@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react'
+import * as api from '../lib/api'
 import { EVENTS } from '../content'
+import { daysLeft, isLate } from '../lib/planner'
 
 function Stat({ n, label, tone }) {
   return (
@@ -17,8 +20,24 @@ export default function Overview({ invitations, goTo }) {
   const pct = invitations.length ? Math.round((responded.length / invitations.length) * 100) : 0
   const messages = responded.filter((i) => i.message).sort((a, b) => b.responded_at.localeCompare(a.responded_at))
 
+  const [plan, setPlan] = useState([])
+  useEffect(() => { api.listPlanner().then(setPlan).catch(() => {}) }, [])
+  const tasks = plan.filter((r) => r.list === 'taak' && !r.done)
+  const urgent = tasks.filter((r) => r.section === 'Nou dadelik')
+  const late = plan.filter((r) => (r.list === 'taak' || r.list === 'verskaffer') && isLate(r))
+
   return (
     <div className="overview">
+      <section className="admin-card">
+        <h2>Beplanning</h2>
+        <div className="stats">
+          <Stat n={daysLeft()} label="Dae tot die troue" />
+          <Stat n={urgent.length} label="Take vir nou dadelik" tone={urgent.length ? 'warn' : 'good'} />
+          <Stat n={tasks.length} label="Take oop in totaal" />
+          <Stat n={late.length} label="Datum verby" tone={late.length ? 'warn' : 'good'} />
+        </div>
+        <p><button className="link-btn" onClick={() => goTo('beplanner')}>Maak die Beplanner oop</button></p>
+      </section>
       <section className="admin-card">
         <h2>RSVP-vordering</h2>
         <div className="progress" aria-label={`${pct}% het geantwoord`}>

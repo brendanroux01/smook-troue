@@ -1,6 +1,7 @@
 import { supabase, DEMO, BUCKET } from './supabase'
 import { normCode, COMPANION, isCompanionName, isChild, KIND_LABEL, kindFromName } from './codes'
 import * as demo from './demo'
+import { SEED } from './plannerSeed'
 
 const fail = (error) => {
   if (error) throw new Error(error.message || String(error))
@@ -224,4 +225,64 @@ export async function deletePhoto(photo) {
 export async function updateSettings(patch) {
   if (DEMO) return demo.updateSettings(patch)
   fail((await supabase.from('settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', 1)).error)
+}
+
+// ---------- Tafelplassing ----------
+
+export async function getSeating() {
+  const [items, seats, set] = DEMO
+    ? await demo.getSeating()
+    : await Promise.all([
+        supabase.from('seating_items').select('id, type, name, seats, ends, is_kids, x, y, w, h, rotation').order('created_at'),
+        supabase.from('seat_assignments').select('id, guest_id, label, item_id, seat'),
+        supabase.from('settings').select('seating_room').eq('id', 1).single(),
+      ])
+  fail(items.error || seats.error || set.error)
+  return {
+    items: items.data,
+    seats: Object.fromEntries(seats.data.map((s) => [s.id, s])),
+    room: set.data.seating_room,
+  }
+}
+
+// Volgorde maak saak: tafels eers, dan sitplekke, en eers daarna word ou tafels verwyder
+export async function saveSeating(d) {
+  if (DEMO) return demo.saveSeating(d)
+  if (d.room) fail((await supabase.from('settings').update({ seating_room: d.room }).eq('id', 1)).error)
+  if (d.items.length) fail((await supabase.from('seating_items').upsert(d.items)).error)
+  if (d.removeSeats.length) fail((await supabase.from('seat_assignments').delete().in('id', d.removeSeats)).error)
+  if (d.seats.length) fail((await supabase.from('seat_assignments').upsert(d.seats)).error)
+  if (d.removeItems.length) fail((await supabase.from('seating_items').delete().in('id', d.removeItems)).error)
+}
+
+// ---------- Beplanner ----------
+
+export async function listPlanner() {
+  if (DEMO) return demo.listPlanner()
+  const read = () => supabase.from('planner_items').select('id, list, section, title, done, position, data').order('position').limit(1000)
+  let { data, error } = await read()
+  fail(error)
+  if (!data.length) {
+    fail((await supabase.from('planner_items').upsert(SEED, { onConflict: 'id', ignoreDuplicates: true })).error)
+    ;({ data, error } = await read())
+    fail(error)
+  }
+  return data
+}
+
+export async function addPlannerItem(row) {
+  if (DEMO) return demo.addPlannerItem(row)
+  fail((await supabase.from('planner_items').insert(row)).error)
+}
+
+export async function updatePlannerItem(id, patch) {
+  if (DEMO) return demo.updatePlannerItem(id, patch)
+  const { data, error } = await supabase.from('planner_items').update(patch).eq('id', id).select('id')
+  fail(error)
+  if (!data.length) throw new Error('Die item bestaan nie meer nie')
+}
+
+export async function deletePlannerItem(id) {
+  if (DEMO) return demo.deletePlannerItem(id)
+  fail((await supabase.from('planner_items').delete().eq('id', id)).error)
 }
