@@ -104,9 +104,24 @@ function Text({ value, onSave, area, late, label, ...rest }) {
     if (!late) st.current.t = setTimeout(flush, 700)
   }
   const Tag = area ? 'textarea' : 'input'
-  return <Tag {...rest} aria-label={label} placeholder={rest.placeholder ?? label} value={v} onChange={change} onBlur={flush}
-    onKeyDown={(e) => { if (!area && e.key === 'Enter') e.target.blur() }} />
+  return (
+    <>
+      <Tag {...rest} aria-label={label} placeholder={rest.placeholder ?? label} value={v} onChange={change} onBlur={flush}
+        onKeyDown={(e) => { if (!area && e.key === 'Enter') e.target.blur() }} />
+      <Printed>{v}</Printed>
+    </>
+  )
 }
+
+// 'n Invoerveld kan nie op papier na 'n tweede reël oorloop nie, so die druk wys gewone teks in die plek daarvan
+const Printed = ({ children }) => (children ? <span className="bp-p" aria-hidden="true">{children}</span> : null)
+
+const DateField = ({ value, onSave, ...rest }) => (
+  <>
+    <input type="date" {...rest} value={value || ''} onChange={(e) => onSave(e.target.value)} />
+    <Printed>{value && value.split('-').reverse().join('/')}</Printed>
+  </>
+)
 
 const Remove = ({ row, p }) => (
   <button type="button" className="bp-x" aria-label={`Verwyder ${row.title || row.section || 'item'}`} title="Verwyder" onClick={() => p.remove(row)}>×</button>
@@ -184,7 +199,7 @@ function Tasks({ p }) {
     <Checklist list="taak" sections={TASK_SECTIONS} p={p} word="take klaar" addLabel="Nuwe taak" extra={(r) => (
       <>
         {field(p, r, 'who', 'Wie')}
-        <input type="date" className={`bp-due ${r.data.due ? '' : 'empty'}`} value={r.data.due || ''} title="Teen wanneer" aria-label={`${r.title}: teen wanneer`} onChange={(e) => p.update(r.id, { data: { due: e.target.value } })} />
+        <DateField className={`bp-due ${r.data.due ? '' : 'empty'}`} value={r.data.due} title="Teen wanneer" aria-label={`${r.title}: teen wanneer`} onSave={(due) => p.update(r.id, { data: { due } })} />
       </>
     )} />
   )
@@ -233,7 +248,7 @@ function Vendors({ p }) {
                 <>
                   <div className="bp-pay">
                     <label><span>Nog te betaal (R)</span>{field(p, r, 'owed', 'Bedrag', { inputMode: 'decimal' })}</label>
-                    <label><span>Teen wanneer</span><input type="date" value={r.data.due || ''} onChange={(e) => p.update(r.id, { data: { due: e.target.value } })} /></label>
+                    <label><span>Teen wanneer</span><DateField value={r.data.due} onSave={(due) => p.update(r.id, { data: { due } })} /></label>
                   </div>
                   {r.data.owed && owed === null && <p className="error small">Tik net ’n bedrag, bv. 3500.</p>}
                   {owed > 0 && <p className={`small ${isLate(r) ? 'error' : 'note'}`}>{rand(owed)} moet nog betaal word{isLate(r) ? ', en die datum is verby' : ''}.</p>}
