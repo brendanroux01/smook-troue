@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../lib/api'
-import { TASK_SECTIONS, BUILD_SECTIONS, BUILD_TASKS, DECOR_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, MENU_SECTIONS, DIET_SECTION, NOTE_SECTIONS, OPTIONAL_DRINKS } from '../lib/plannerSeed'
+import { TASK_SECTIONS, BUILD_SECTIONS, BUILD_TASKS, DECOR_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, MENU_SECTIONS, DIET_SECTION, menuFlags, NOTE_SECTIONS, OPTIONAL_DRINKS } from '../lib/plannerSeed'
 import { daysLeft, inDays, today, isLate, num, rand, positionForTime, headcount, drinkPlan, drinkFor, perGlass, welcomeDrinks, isAlcohol, PRIORITIES, priority, DECOR_STATUS, decorStatus, decorReady } from '../lib/planner'
 import { DateField, Printed } from './fields'
 import Files from './Files'
@@ -453,7 +453,7 @@ function Menu({ p, invitations }) {
                   <div className="bp-main">
                     <Text className="bp-title" value={r.title} label="Gereg" onSave={(title) => p.update(r.id, { title })} />
                     <div className="bp-flags">
-                      {[['nuts', 'Neute'], ['fish', 'Vis']].map(([k, l]) => (
+                      {[['nuts', 'Neute'], ['fish', 'Vis']].filter(([k]) => menuFlags(r).includes(k)).map(([k, l]) => (
                         <label key={k}><input type="checkbox" checked={!!r.data[k]} onChange={(e) => p.update(r.id, { data: { [k]: e.target.checked } })} /> {l}</label>
                       ))}
                     </div>
