@@ -35,7 +35,7 @@ export const PROGRAM = [
   { time: "Ná die foto's", title: 'Gesellige kuier by die kerklapa' },
   { time: '15:30', title: "Bruidspaar vertrek vir foto's" },
   { time: '16:30', title: 'Gaste vertrek na die onthaal', break: true },
-  { time: '17:00', title: 'Onthaal en spitbraai by die plot' },
+  { time: '17:00', title: 'Onthaal en spitbraai by die plot', note: 'Ete om 19:00.' },
   { time: 'Aand', title: 'Nagereg, musiek en kuier' },
 ]
 
