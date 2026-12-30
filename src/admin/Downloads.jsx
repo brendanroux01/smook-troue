@@ -12,7 +12,7 @@ export default function Downloads({ pdf, excel }) {
       await new Promise((r) => setTimeout(r)) // laat daardie stoor eers deurgaan
       await make()
     } catch {
-      setError(`Die ${name} kon nie gemaak word nie. Probeer weer.`)
+      setError(`Die ${name} kon nie gemaak word nie. Herlaai die bladsy en probeer weer.`)
     } finally {
       setBusy('')
     }
