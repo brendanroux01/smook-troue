@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../lib/api'
 import { TASK_SECTIONS, BUILD_SECTIONS, BUILD_TASKS, DECOR_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, MENU_SECTIONS, DIET_SECTION, NOTE_SECTIONS, OPTIONAL_DRINKS } from '../lib/plannerSeed'
-import { daysLeft, inDays, today, isLate, num, rand, positionForTime, headcount, drinkAmount, isAlcohol, PRIORITIES, priority, DECOR_STATUS, decorStatus, decorReady } from '../lib/planner'
+import { daysLeft, inDays, today, isLate, num, rand, positionForTime, headcount, drinkPlan, drinkFor, perGlass, welcomeDrinks, isAlcohol, PRIORITIES, priority, DECOR_STATUS, decorStatus, decorReady } from '../lib/planner'
 import { DateField, Printed } from './fields'
 import Files from './Files'
+import Downloads from './Downloads'
+import { exportList } from './excel'
+import { plannerPdf } from './pdf'
 
 const VIEWS = [
   ['taak', 'Taaklys'],
@@ -100,7 +103,11 @@ function usePlanner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [removed])
 
-  return { rows, error, saving: pending > 0, add, addSeed, update, setFiles, remove, removed, undo }
+  // Wat tans op die skerm gefiltreer is, sodat 'n aflaai dieselfde rye het
+  const match = useRef(null)
+  const exportRows = (list) => cur.current.filter((r) => r.list !== list || r.section === 'opset' || !match.current || match.current(r))
+
+  return { rows, error, match, exportRows, saving: pending > 0, add, addSeed, update, setFiles, remove, removed, undo }
 }
 
 // ---------- Boustene ----------
@@ -159,10 +166,19 @@ const Bar = ({ rows, word }) => {
   )
 }
 
+const isOpen = (r) => !r.done
+function useMatch(p, fn) {
+  useEffect(() => {
+    p.match.current = fn
+    return () => { p.match.current = null }
+  })
+}
+
 // Afmerklys in groepe. `extra` wys die ekstra velde van een ry
 function Checklist({ list, sections, p, word, addLabel, extra, columns, filter, tools, check = true }) {
   const [open, setOpen] = useState(false)
   const all = p.rows.filter((r) => r.list === list)
+  useMatch(p, filter || (open ? isOpen : null))
   const names = [...sections, ...new Set(all.map((r) => r.section).filter((s) => !sections.includes(s)))]
   return (
     <>
@@ -351,12 +367,9 @@ function Vendors({ p }) {
 function Drinks({ p, invitations }) {
   const rows = p.rows.filter((r) => r.list === 'drank' && r.section !== 'opset')
   const more = OPTIONAL_DRINKS.filter((d) => !rows.some((r) => r.title.trim().toLowerCase() === d.title.toLowerCase()))
-  const setup = p.rows.find((r) => r.list === 'drank' && r.section === 'opset')
-  const o = { basis: 'moontlik', volw: '', kind: '', extra: '0', ...setup?.data }
+  const plan = drinkPlan(p.rows, invitations)
+  const { setup, o, volw, kind } = plan
   const setO = (data) => (setup ? p.update(setup.id, { data }) : p.add({ list: 'drank', section: 'opset', position: 0, data }))
-  const h = headcount(invitations, 'reception')
-  const volw = o.basis === 'self' ? Math.round(num(o.volw) ?? 0) : h.kom.volw + (o.basis === 'moontlik' ? h.moontlik.volw : 0)
-  const kind = o.basis === 'self' ? Math.round(num(o.kind) ?? 0) : h.kom.kind + (o.basis === 'moontlik' ? h.moontlik.kind : 0)
   const fmt = (n) => (n == null ? '' : String(n).replace('.', ','))
   return (
     <>
@@ -379,7 +392,7 @@ function Drinks({ p, invitations }) {
       </section>
       <div className="bp-cards">
         {rows.map((r) => {
-          const a = drinkAmount(isAlcohol(r.title) ? { ...r.data, who: 'volw' } : r.data, volw, kind, num(o.extra) ?? 0)
+          const a = drinkFor(r, plan)
           return (
             <section className="admin-card bp-card" key={r.id}>
               <div className="bp-card-top">
@@ -389,11 +402,13 @@ function Drinks({ p, invitations }) {
               <p className="bp-amount">{a ? <>{a[0] === a[1] ? a[0] : `${a[0]} tot ${a[1]}`} <small>{r.data.unit}</small></> : <small>Vul in hoeveel per persoon</small>}</p>
               {r.data.hint && <p className="muted small">{r.data.hint}</p>}
               <div className="bp-pay bp-three">
-                {['min', 'max'].map((k) => (
+                {'glass' in r.data ? [['glasses', 'Glase p.p.', 'Glase per persoon'], ['glass', 'Glas (ml)', 'Grootte van glas in ml'], ['bottle', 'Bottel (ml)', 'Grootte van bottel in ml']].map(([k, l, full]) => (
+                  <label key={k}><span>{l}</span><Text value={fmt(r.data[k])} label={full} placeholder="0" inputMode="decimal" onSave={(v) => p.update(r.id, { data: perGlass(r.data, { [k]: num(v) }) })} /></label>
+                )) : ['min', 'max'].map((k) => (
                   <label key={k}><span>{k === 'min' ? 'Minste p.p.' : 'Meeste p.p.'}</span>
                     <Text value={fmt(r.data[k])} label={k === 'min' ? 'Minste per persoon' : 'Meeste per persoon'} placeholder="0" inputMode="decimal" onSave={(v) => p.update(r.id, { data: { [k]: num(v) } })} /></label>
                 ))}
-                <label><span>Eenheid</span>{field(p, r, 'unit', 'Eenheid')}</label>
+                {!('glass' in r.data) && <label><span>Eenheid</span>{field(p, r, 'unit', 'Eenheid')}</label>}
               </div>
               {!isAlcohol(r.title) && <label className="bp-check"><input type="checkbox" checked={r.data.who === 'almal'} onChange={(e) => p.update(r.id, { data: { who: e.target.checked ? 'almal' : 'volw' } })} /> Tel kinders ook</label>}
               <label className="bp-check"><input type="checkbox" checked={r.done} onChange={(e) => p.update(r.id, { done: e.target.checked })} /> Gekoop</label>
@@ -416,6 +431,7 @@ function Drinks({ p, invitations }) {
 function Menu({ p, invitations }) {
   const rows = p.rows.filter((r) => r.list === 'spyskaart')
   const kids = headcount(invitations, 'reception')
+  const welcome = welcomeDrinks(p.rows)
   const line = (h) => `${mense(h.kom.volw, h.kom.kind)} het bevestig. ${h.moontlik.volw + h.moontlik.kind} het nog nie geantwoord nie.`
   return (
     <>
@@ -423,6 +439,7 @@ function Menu({ p, invitations }) {
         <h2>Hoeveel mense eet?</h2>
         <p><strong>Vingerete by die kerk:</strong> {line(headcount(invitations, 'church'))}</p>
         <p><strong>Onthaal:</strong> {line(headcount(invitations, 'reception'))}</p>
+        {welcome.length > 0 && <p><strong>Welkomdrankie:</strong> {welcome.join(', ')}</p>}
         <p className="muted small">Merk geregte met neute of vis, sodat julle weet watter bordjies om te maak.</p>
       </section>
       <div className="bp-columns">
@@ -517,6 +534,7 @@ function Gifts({ p, invitations }) {
   const [other, setOther] = useState('')
   const [gift, setGift] = useState('')
   const [open, setOpen] = useState(false)
+  useMatch(p, open ? isOpen : null)
   const names = new Map(invitations.map((i) => [i.id, i.household]))
   const from = (r) => names.get(r.data.invitation_id) || r.data.from
   const add = (e) => {
@@ -589,7 +607,7 @@ export default function Planner({ invitations, start = 'taak' }) {
       <div className="bp-head">
         <h1>{label}</h1>
         <span className="muted small" role="status">{p.saving ? 'Stoor…' : p.rows ? 'Alles gestoor' : ''}</span>
-        <button className="btn btn-outline btn-small" onClick={() => window.print()}>Druk</button>
+        {p.rows && <Downloads pdf={() => plannerPdf(view, p.exportRows(view), invitations)} excel={() => exportList(view, p.exportRows(view), invitations)} />}
       </div>
       <label className="bp-pick">
         <span className="sr-only">Kies ’n afdeling</span>

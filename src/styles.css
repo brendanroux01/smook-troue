@@ -620,7 +620,9 @@ button.sp-family small { color: var(--teal-2); text-decoration: underline; font-
 /* ---------- Beplanner ---------- */
 .bp-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .bp-head h1 { margin: 0; font-size: 1.9rem; }
-.bp-head .btn { margin-left: auto; }
+.bp-head .downloads { margin-left: auto; }
+.downloads { display: inline-flex; gap: 8px; align-items: center; position: relative; }
+.downloads .error { position: absolute; top: calc(100% + 6px); right: 0; width: 230px; z-index: 5; }
 .bp-tabs, .bp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .bp-days { font-family: var(--serif); font-size: 1.3rem; color: var(--teal); margin: 0 0 8px; }
 .bp-top { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
@@ -746,7 +748,7 @@ button.sp-family small { color: var(--teal-2); text-decoration: underline; font-
   .bp { page: staande; }
   body:has(.bp), .admin:has(.bp) { background: #fff; min-height: 0; }
   .admin-main:has(.bp) { max-width: none; padding: 0; }
-  .admin:has(.bp) .admin-header, .admin:has(.bp) .demo-note, .bp-tabs, .bp-pick, .bp-filters, .bp-screen, .bp-files .btn, .bp-add, .bp-x, .bp-move, .bp-undo, .bp-head .btn, .bp-head span, .bp-top .chip, .bp-chips, section:has(> h2 + .bp-add) { display: none !important; }
+  .admin:has(.bp) .admin-header, .admin:has(.bp) .demo-note, .bp-tabs, .bp-pick, .bp-filters, .bp-screen, .bp-files .btn, .bp-add, .bp-x, .bp-move, .bp-undo, .bp-head .downloads, .bp-head span, .bp-top .chip, .bp-chips, section:has(> h2 + .bp-add) { display: none !important; }
   .bp .admin-card { box-shadow: none; padding: 6px 0; margin-bottom: 8px; }
   .bp-columns { columns: 2; }
   .bp-list li { padding: 1px 0; break-inside: avoid; flex-wrap: nowrap; }

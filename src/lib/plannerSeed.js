@@ -18,7 +18,6 @@ export const NOTE_SECTIONS = ['Dekor-idees', 'Musiekversoeke', 'Speletjies en ve
 
 // Drankies wat eers tel wanneer die bruidspaar dit self byvoeg
 export const OPTIONAL_DRINKS = [
-  { title: 'Limoncello', data: { min: 0.0333, max: 0.0667, unit: 'bottels', who: 'volw', hint: '25 tot 50 ml elk, uit ’n bottel van 750 ml' } },
   { title: 'Bier', data: { min: 1, max: 2, unit: 'blikkies', who: 'volw', hint: 'Voorstel: 1 tot 2 elk. Pas aan soos julle gaste is' } },
   { title: 'Mengeldrankies', data: { min: 1, max: 2, unit: 'glase', who: 'volw', hint: 'Voorstel: 1 tot 2 glase elk' } },
   { title: 'Alkoholvrye vonkwyn', data: { min: 0.1667, max: 0.1667, unit: 'bottels', who: 'volw', hint: '1 glas elk, 6 glase per bottel' } },
@@ -126,7 +125,9 @@ const rows = [
     'Opbou: logistiek': ['Reël die toilette', 'Reël die parkering', 'Reël verkoeling vir kos en drank', 'Reël elektrisiteit en verlengkoorde', 'Reël vullissakke en -dromme'],
     Afbreek: ['Ruim op by die kerk en lapa', 'Ruim op by die plot', 'Maak alles skoon', 'Besorg gehuurde en geleende toerusting terug'],
   }),
+  // Die welkomdrankie (Brendan). Word per glas gereken; min en max is die bottels per persoon wat daaruit volg
+  ...S('drank', { '': [{ title: 'Limoncello (welkomdrankie)', position: 5, data: { glasses: 1, glass: 50, bottle: 750, min: 50 / 750, max: 50 / 750, unit: 'bottels', who: 'volw' } }] }),
 ]
 
-export const SEED = rows.map((r, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, done: false, data: {}, ...r, position: (i + 1) * 10 }))
+export const SEED = rows.map((r, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, done: false, data: {}, ...r, position: r.position ?? (i + 1) * 10 }))
 export const BUILD_TASKS = SEED.filter((r) => BUILD_SECTIONS.includes(r.section))

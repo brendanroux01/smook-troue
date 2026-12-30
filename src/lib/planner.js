@@ -77,8 +77,16 @@ export function headcount(invitations, event) {
 
 // Kinders tel nooit by hierdie drankies nie. "Alkoholvrye vonkwyn" en gemmerbier is nie alkohol nie
 export const isAlcohol = (t) =>
-  /wyn|sjampanje|bier|cider|sider|brandewyn|whisk|\bgin\b|vodka|\brum\b|likeur|limoncello|mengeldrank|skemerkelk|cocktail|alkohol/i.test(
+  /wyn|sjampanje|bier|cider|sider|brandewyn|whisk|\bgin\b|vodka|\brum\b|likeur|limoncell|mengeldrank|skemerkelk|cocktail|alkohol/i.test(
     t.replace(/gemmerbier|wortelbier|alkoholvry\S*(\s+\S+)?/gi, ''))
+
+// Drankies wat per glas gereken word: glase per persoon, ml per glas en ml per bottel
+export function perGlass(data, patch) {
+  const d = { ...data, ...patch }
+  const min = d.glasses != null && d.glass && d.bottle ? (d.glasses * d.glass) / d.bottle : null
+  return { ...patch, min, max: min }
+}
+export const welcomeDrinks = (rows) => rows.filter((r) => r.list === 'drank' && /welkom/i.test(r.title)).map((r) => r.title.replace(/\s*\(?welkom\S*?\)?\s*$/i, '') || r.title)
 
 export function drinkAmount(d, volw, kind, extra = 0) {
   if (d.min == null && d.max == null) return null
@@ -87,3 +95,13 @@ export function drinkAmount(d, volw, kind, extra = 0) {
   const a = f(d.min ?? d.max), b = f(d.max ?? d.min)
   return [Math.min(a, b), Math.max(a, b)]
 }
+
+// Vir hoeveel mense drank gekoop word, volgens die keuse bo-aan die dranklys
+export function drinkPlan(rows, invitations) {
+  const setup = rows.find((r) => r.list === 'drank' && r.section === 'opset')
+  const o = { basis: 'moontlik', volw: '', kind: '', extra: '0', ...setup?.data }
+  const h = headcount(invitations, 'reception')
+  const people = (k) => (o.basis === 'self' ? Math.round(num(o[k]) ?? 0) : h.kom[k] + (o.basis === 'moontlik' ? h.moontlik[k] : 0))
+  return { setup, o, volw: people('volw'), kind: people('kind'), extra: num(o.extra) ?? 0 }
+}
+export const drinkFor = (r, plan) => drinkAmount(isAlcohol(r.title) ? { ...r.data, who: 'volw' } : r.data, plan.volw, plan.kind, plan.extra)

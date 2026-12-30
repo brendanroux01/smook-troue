@@ -1,7 +1,8 @@
 // Excel invoer en uitvoer (ExcelJS word eers gelaai wanneer dit nodig is)
 import { rsvpLink, newCode, normCode, KIND_LABEL, kindFromName, kindFromText } from '../lib/codes'
 import { buildPeople, occupancy, sortTables } from '../lib/seating'
-import { num, fmtDay, fmtMoment, priority, PRIORITIES, decorStatus, DECOR_STATUS } from '../lib/planner'
+import { fmtMoment } from '../lib/planner'
+import { SHEETS, sheetRows, cell, context } from './sheets'
 import { EVENTS } from '../content'
 
 const loadExcel = () => import('exceljs').then((m) => m.default || m)
@@ -141,6 +142,60 @@ export async function parseGuestList(file, existingCodes) {
   return { list, warnings }
 }
 
+function addSeating(wb, invitations, seating) {
+  const ts = wb.addWorksheet('Tafelplassing')
+  ts.columns = [
+    { header: 'Tafel', key: 't', width: 20 },
+    { header: 'Stoel', key: 's', width: 14 },
+    { header: 'Naam en van', key: 'n', width: 32 },
+    { header: 'Gesin / Paartjie', key: 'h', width: 30 },
+    { header: 'Tipe', key: 'k', width: 12 },
+    { header: 'Kom onthaal', key: 'r', width: 22 },
+  ]
+  const guests = buildPeople(invitations, seating.seats)
+  const occ = occupancy(seating.seats, guests)
+  const line = (t, s, p) => ts.addRow({ t, s, n: p.name, h: p.extra ? '' : p.household, k: KIND_LABEL[p.kind], r: { kom: 'Ja', wag: 'Nog nie geantwoord', nee: 'Nee' }[p.status] })
+  const placed = new Set()
+  for (const t of sortTables(seating.items)) {
+    const o = occ.get(t.id)
+    for (let k = 0; k < t.seats; k++) {
+      const p = o?.chairs.get(k)
+      if (!p) continue
+      placed.add(p.id)
+      line(t.name, k + 1, p)
+    }
+    for (const b of o?.babies || []) { placed.add(b.id); line(t.name, 'geen (baba)', b) }
+  }
+  for (const p of guests) if (!placed.has(p.id)) line('Nog nie geplaas nie', '', p)
+  styleHeader(ts)
+}
+
+function addList(wb, list, planner, ctx) {
+  const { name, cols, notes } = SHEETS[list]
+  const ws = wb.addWorksheet(name)
+  ws.columns = cols.map((c) => ({ header: c.h, width: c.w, style: { alignment: { wrapText: true, vertical: 'top' } } }))
+  for (const r of sheetRows(list, planner)) ws.addRow(cols.map((c) => (c.check ? (r.done ? 'Ja' : 'Nee') : cell(c, r, ctx))))
+  styleHeader(ws)
+  const lines = notes?.(ctx) || []
+  if (lines.length) ws.addRow([])
+  for (const t of lines) ws.addRow([t]).alignment = { wrapText: false }
+}
+
+// Net die lys wat oop is
+export async function exportList(list, planner, invitations) {
+  const ExcelJS = await loadExcel()
+  const wb = new ExcelJS.Workbook()
+  addList(wb, list, planner, context(planner, invitations))
+  download(await wb.xlsx.writeBuffer(), `${SHEETS[list].name}.xlsx`)
+}
+
+export async function exportSeating(invitations, seating) {
+  const ExcelJS = await loadExcel()
+  const wb = new ExcelJS.Workbook()
+  addSeating(wb, invitations, seating)
+  download(await wb.xlsx.writeBuffer(), 'Tafelplassing.xlsx')
+}
+
 export async function exportAll(invitations, seating, planner = []) {
   const ExcelJS = await loadExcel()
   const wb = new ExcelJS.Workbook()
@@ -215,54 +270,9 @@ export async function exportAll(invitations, seating, planner = []) {
     .forEach((i) => pending.addRow({ h: i.household, p: i.guests.map((g) => g.full_name).join(', '), c: i.code, l: rsvpLink(i.code) }))
   styleHeader(pending)
 
-  if (seating) {
-    const ts = wb.addWorksheet('Tafelplassing')
-    ts.columns = [
-      { header: 'Tafel', key: 't', width: 20 },
-      { header: 'Stoel', key: 's', width: 14 },
-      { header: 'Naam en van', key: 'n', width: 32 },
-      { header: 'Gesin / Paartjie', key: 'h', width: 30 },
-      { header: 'Tipe', key: 'k', width: 12 },
-      { header: 'Kom onthaal', key: 'r', width: 22 },
-    ]
-    const guests = buildPeople(invitations, seating.seats)
-    const occ = occupancy(seating.seats, guests)
-    const line = (t, s, p) => ts.addRow({ t, s, n: p.name, h: p.extra ? '' : p.household, k: KIND_LABEL[p.kind], r: { kom: 'Ja', wag: 'Nog nie geantwoord', nee: 'Nee' }[p.status] })
-    const placed = new Set()
-    for (const t of sortTables(seating.items)) {
-      const o = occ.get(t.id)
-      for (let k = 0; k < t.seats; k++) {
-        const p = o?.chairs.get(k)
-        if (!p) continue
-        placed.add(p.id)
-        line(t.name, k + 1, p)
-      }
-      for (const b of o?.babies || []) { placed.add(b.id); line(t.name, 'geen (baba)', b) }
-    }
-    for (const p of guests) if (!placed.has(p.id)) line('Nog nie geplaas nie', '', p)
-    styleHeader(ts)
-  }
-
-  const sheet = (name, list, cols) => {
-    const rows = planner.filter((r) => r.list === list && r.section !== 'opset' && (r.title || Object.keys(r.data).length))
-    if (!rows.length) return
-    const w = wb.addWorksheet(name)
-    w.columns = cols.map(([header, , width]) => ({ header, width }))
-    rows.forEach((r) => w.addRow(cols.map(([, get]) => (typeof get === 'function' ? get(r) : r[get] ?? r.data[get]) ?? '')))
-    styleHeader(w)
-  }
-  const due = (r) => fmtDay(r.data.due)
-  const word = (list, k) => list.find(([v]) => v === k)[1]
-  const done = (r) => (r.done ? 'Ja' : 'Nee')
-  sheet('Taaklys', 'taak', [['Wanneer', 'section', 24], ['Taak', 'title', 48], ['Wie', 'who', 20], ['Teen', due, 14], ['Tyd', 'time', 10], ['Prioriteit', (r) => word(PRIORITIES, priority(r)), 12], ['Nota', 'note', 40], ['Klaar', done, 10]])
-  sheet('Verskaffers', 'verskaffer', [['Soort', 'section', 26], ['Naam', 'title', 28], ['Kontakpersoon', 'contact', 22], ['Telefoon', 'phone', 16], ['E-pos', 'email', 28], ['Aankomstyd', 'arrive', 14], ['Diensomvang', 'scope', 40],
-    ['Nog te betaal (R)', (r) => (r.done ? 0 : num(r.data.owed) ?? r.data.owed), 18], ['Teen', due, 14], ['Ten volle betaal', done, 16], ['Notas', 'note', 40]])
-  sheet('Dekor', 'dekor', [['Groep', 'section', 22], ['Item', 'title', 40], ['Hoeveel', 'qty', 12], ['Wie bring', 'who', 20], ['Status', (r) => word(DECOR_STATUS, decorStatus(r)), 12]])
-  sheet('Spyskaart', 'spyskaart', [['Deel', 'section', 26], ['Gereg', 'title', 36], ['Neute', (r) => (r.data.nuts ? 'Ja' : ''), 10], ['Vis', (r) => (r.data.fish ? 'Ja' : ''), 10], ['Hoeveel of notas', 'note', 40]])
-  sheet('Draaiboek', 'draaiboek', [['Tyd', 'time', 16], ['Wat gebeur', 'title', 40], ['Ligging', 'place', 24], ['Verantwoordelik', 'who', 26], ['Kontaknommer', 'phone', 16], ['Notas', 'note', 40]])
-  sheet('Bruid se paklys', 'paklys', [['Groep', 'section', 30], ['Item', 'title', 36], ['Wat', 'what', 30], ['Gepak', done, 10]])
-  sheet('Bruidegom se paklys', 'paklys_bruidegom', [['Groep', 'section', 30], ['Item', 'title', 36], ['Gepak', done, 10]])
-  sheet('Geskenke', 'geskenk', [['Van', 'from', 30], ['Geskenk', 'title', 40], ['Dankieboodskap gestuur', done, 24]])
+  if (seating) addSeating(wb, invitations, seating)
+  const ctx = context(planner, invitations)
+  for (const list of Object.keys(SHEETS)) if (sheetRows(list, planner).length) addList(wb, list, planner, ctx)
 
   download(await wb.xlsx.writeBuffer(), `Troue-RSVP-${stamp()}.xlsx`)
 }

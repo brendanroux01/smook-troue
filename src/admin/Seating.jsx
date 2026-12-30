@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../lib/api'
+import Downloads from './Downloads'
+import { exportSeating } from './excel'
+import { seatingPdf } from './pdf'
 import {
   TABLE_TYPES, OBJECTS, DEFAULT_ROOM, CHAIR_R, isTable, sizeOf, chairs, clampToRoom, findSpot, nextTableNumber,
   sortTables, buildPeople, seatRow, occupancy, place, autoFill, diff,
@@ -600,7 +603,7 @@ export default function Seating({ invitations, reload }) {
         <button className="btn btn-outline btn-small" onClick={() => setDialog('vul')}>Vul outomaties</button>
         <button className="btn btn-outline btn-small" onClick={() => setDialog('voeg')}>+ Tafel of area</button>
         <button className={`btn btn-small ${layout ? 'btn-primary' : 'btn-outline'}`} onClick={() => { setLayout(!layout); setView('plan'); setPicked([]) }}>{layout ? 'Klaar geskuif' : 'Skuif tafels'}</button>
-        <button className="btn btn-outline btn-small" onClick={() => window.print()}>{view === 'plan' ? 'Druk' : 'Druk gastelyste'}</button>
+        <Downloads pdf={() => seatingPdf(p, occ, view === 'plan' ? stage.current.querySelector('.sp-svg') : null)} excel={() => exportSeating(invitations, p)} />
       </div>
       {flash && <p className="success sp-note" role="status">{flash}</p>}
 
