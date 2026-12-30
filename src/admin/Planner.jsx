@@ -400,7 +400,7 @@ function Drinks({ p, invitations }) {
                 <Remove row={r} p={p} />
               </div>
               <p className="bp-amount">{a ? <>{a[0] === a[1] ? a[0] : `${a[0]} tot ${a[1]}`} <small>{r.data.unit}</small></> : <small>Vul in hoeveel per persoon</small>}</p>
-              {r.data.hint && <p className="muted small">{r.data.hint}</p>}
+              {r.data.hint && !('glass' in r.data) && <p className="muted small">{r.data.hint}</p>}
               <div className="bp-pay bp-three">
                 {'glass' in r.data ? [['glasses', 'Glase p.p.', 'Glase per persoon'], ['glass', 'Glas (ml)', 'Grootte van glas in ml'], ['bottle', 'Bottel (ml)', 'Grootte van bottel in ml']].map(([k, l, full]) => (
                   <label key={k}><span>{l}</span><Text value={fmt(r.data[k])} label={full} placeholder="0" inputMode="decimal" onSave={(v) => p.update(r.id, { data: perGlass(r.data, { [k]: num(v) }) })} /></label>
