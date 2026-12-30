@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../lib/api'
 import { TASK_SECTIONS, BUILD_SECTIONS, BUILD_TASKS, DECOR_SECTIONS, PACK_SECTIONS, GROOM_SECTIONS, MENU_SECTIONS, DIET_SECTION, menuFlags, NOTE_SECTIONS, OPTIONAL_DRINKS } from '../lib/plannerSeed'
-import { daysLeft, inDays, today, isLate, num, rand, positionForTime, headcount, drinkPlan, drinkFor, perGlass, welcomeDrinks, isAlcohol, PRIORITIES, priority, DECOR_STATUS, decorStatus, decorReady } from '../lib/planner'
+import { daysLeft, inDays, today, isLate, num, rand, positionForTime, headcount, drinkPlan, drinkFor, perGlass, welcomeDrinks, isAlcohol, PRIORITIES, priority, STATUS, rowStatus, statusLabel, isClosed, isNvt, tick, ALLERGEN, allergen, GIFT_STATUS, giftStatus } from '../lib/planner'
 import { DateField, Printed } from './fields'
 import Files from './Files'
 import Downloads from './Downloads'
@@ -115,7 +115,7 @@ function usePlanner() {
 // Stoor kort nadat die tikwerk ophou, en altyd wanneer die veld verlaat word
 // Die naam van 'n item (bp-title) loop oor na 'n volgende reël as dit te lank vir die skerm is
 function Text({ value, onSave, area, late, label, ...rest }) {
-  const wrap = rest.className === 'bp-title'
+  const wrap = rest.className === 'bp-title' || rest.className === 'bp-noteline'
   const [v, setV] = useState(value ?? '')
   const st = useRef({})
   st.current = { ...st.current, v, value: value ?? '', onSave }
@@ -156,7 +156,8 @@ function Add({ label, onAdd }) {
   )
 }
 
-const Bar = ({ rows, word }) => {
+const Bar = ({ rows: all, word }) => {
+  const rows = all.filter((r) => !isNvt(r))
   const done = rows.filter((r) => r.done).length
   return (
     <div className="bp-progress">
@@ -167,6 +168,21 @@ const Bar = ({ rows, word }) => {
 }
 
 const isOpen = (r) => !r.done
+
+// Nota onder die item, sodat lang notas heeltemal leesbaar is. 'n Leë nota neem nie plek op nie
+function RowNote({ r, p, label = 'Nota', always }) {
+  const [open, setOpen] = useState(false)
+  if (!always && !open && !r.data.note) return <button type="button" className="link-btn bp-addnote" aria-label={`${r.title}: voeg ’n nota by`} onClick={() => setOpen(true)}>+ Nota</button>
+  return <div className="bp-notebox"><Text className="bp-noteline" value={r.data.note} label={label} autoFocus={open} onSave={(note) => p.update(r.id, { data: { note } })} /></div>
+}
+const StatusPick = ({ r, p }) => (
+  <>
+    <select className={`bp-status ${rowStatus(r)}`} value={rowStatus(r)} aria-label={`${r.title}: status`} title="Status" onChange={(e) => p.update(r.id, { done: isClosed(e.target.value), data: { status: e.target.value } })}>
+      {STATUS[r.list].map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+    </select>
+    <Printed>{statusLabel(r)}</Printed>
+  </>
+)
 function useMatch(p, fn) {
   useEffect(() => {
     p.match.current = fn
@@ -175,7 +191,7 @@ function useMatch(p, fn) {
 }
 
 // Afmerklys in groepe. `extra` wys die ekstra velde van een ry
-function Checklist({ list, sections, p, word, addLabel, extra, columns, filter, tools, check = true }) {
+function Checklist({ list, sections, p, word, addLabel, extra, columns, filter, tools, check = true, always }) {
   const [open, setOpen] = useState(false)
   const all = p.rows.filter((r) => r.list === list)
   useMatch(p, filter || (open ? isOpen : null))
@@ -195,14 +211,15 @@ function Checklist({ list, sections, p, word, addLabel, extra, columns, filter, 
           if (filter && !shown.length) return null
           return (
             <section className="admin-card bp-group" key={s}>
-              <h2>{s} <small>{rows.filter((r) => r.done).length}/{rows.length}</small></h2>
+              <h2>{s} <small>{rows.filter((r) => r.done && !isNvt(r)).length}/{rows.filter((r) => !isNvt(r)).length}</small></h2>
               <ul className="bp-list">
                 {shown.map((r) => (
-                  <li key={r.id} className={`${r.done ? 'done' : ''} ${isLate(r) ? 'late' : ''}`}>
-                    {check && <input type="checkbox" checked={r.done} aria-label={`${r.title}: klaar`} onChange={(e) => p.update(r.id, { done: e.target.checked })} />}
+                  <li key={r.id} className={`${isNvt(r) ? 'nvt' : r.done ? 'done' : ''} ${isLate(r) ? 'late' : ''}`}>
+                    {check && <input type="checkbox" checked={r.done && !isNvt(r)} aria-label={`${r.title}: klaar`} onChange={(e) => p.update(r.id, tick(r, e.target.checked))} />}
                     <div className="bp-main">
                       <Text className="bp-title" value={r.title} label="Beskrywing" onSave={(title) => p.update(r.id, { title })} />
                       {r.data.hint && <span className="muted small">{r.data.hint}</span>}
+                      <RowNote r={r} p={p} always={always} />
                     </div>
                     {extra && <div className="bp-extra">{extra(r)}</div>}
                     <Remove row={r} p={p} />
@@ -229,8 +246,10 @@ const NO_ONE = ' '
 const DUE = [['alle', 'Enige datum'], ['verby', 'Datum verby'], ['7', 'Volgende 7 dae'], ['30', 'Volgende 30 dae'], ['geen', 'Sonder datum']]
 
 // Name onder "Wie", elkeen een keer, al is dit met 'n ander hoofletter getik
-const whoNames = (rows) => [...new Map(rows.map((r) => (r.data.who || '').trim()).filter(Boolean).map((n) => [n.toLowerCase(), n])).values()].sort((a, b) => a.localeCompare(b, 'af'))
-const sameWho = (r, who) => (r.data.who || '').trim().toLowerCase() === who.trim().toLowerCase()
+const whoNames = (rows) => [...new Map(rows.flatMap(people).map((n) => [n.toLowerCase(), n])).values()].sort((a, b) => a.localeCompare(b, 'af'))
+// "Tharina & Jeroen" of "Pierre / Tharina" tel vir elkeen van hulle
+const people = (r) => (r.data.who || '').split(/\s*(?:[/&,;+]|\ben\b)\s*/i).map((n) => n.trim()).filter(Boolean)
+const sameWho = (r, who) => (who.trim() ? people(r).some((n) => n.toLowerCase() === who.trim().toLowerCase()) : !people(r).length)
 
 function Tasks({ p }) {
   const [f, setF] = useState({ who: '', due: 'alle', prio: '', status: '' })
@@ -241,7 +260,7 @@ function Tasks({ p }) {
     const { due } = r.data
     if (f.who && !sameWho(r, f.who)) return false
     if (f.prio && priority(r) !== f.prio) return false
-    if (f.status && r.done !== (f.status === 'klaar')) return false
+    if (f.status === 'oop' ? r.done : f.status && rowStatus(r) !== f.status) return false
     if (f.due === 'geen') return !due
     if (f.due === 'verby') return isLate(r)
     if (f.due !== 'alle') return !!due && due >= today() && due <= inDays(Number(f.due))
@@ -262,13 +281,13 @@ function Tasks({ p }) {
           <button className="btn btn-primary btn-small" onClick={() => p.addSeed(BUILD_TASKS)}>Voeg die take by</button>
         </section>
       )}
-      <Checklist list="taak" sections={TASK_SECTIONS} p={p} word="take klaar" addLabel="Nuwe taak" filter={active ? match : null}
+      <Checklist list="taak" sections={TASK_SECTIONS} p={p} word="take klaar" addLabel="Nuwe taak" always filter={active ? match : null}
         tools={(
           <div className="bp-filters">
             {pick('who', 'Wie', [['', 'Almal'], ...names.map((n) => [n, n]), [NO_ONE, 'Nog niemand']])}
             {pick('due', 'Sperdatum', DUE)}
             {pick('prio', 'Prioriteit', [['', 'Alle'], ...PRIORITIES])}
-            {pick('status', 'Status', [['', 'Alle'], ['oop', 'Oop'], ['klaar', 'Klaar']])}
+            {pick('status', 'Status', [['', 'Alle'], ['oop', 'Alles wat oop is'], ...STATUS.taak])}
             {active && <button className="link-btn" onClick={() => setF({ who: '', due: 'alle', prio: '', status: '' })}>Wys alles</button>}
           </div>
         )}
@@ -281,7 +300,7 @@ function Tasks({ p }) {
               {PRIORITIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
             {priority(r) === 'hoog' && <Printed>Hoog</Printed>}
-            {field(p, r, 'note', 'Nota')}
+            <StatusPick r={r} p={p} />
           </>
         )} />
     </>
@@ -293,20 +312,17 @@ function Decor({ p }) {
   const all = p.rows.filter((r) => r.list === 'dekor')
   return (
     <Checklist list="dekor" sections={DECOR_SECTIONS} p={p} word="items gereed of opgestel" addLabel="Nuwe item" columns check={false}
-      filter={only ? (r) => decorStatus(r) === only : null}
+      filter={only ? (r) => rowStatus(r) === only : null}
       tools={(
         <div className="bp-chips">
           <button className={`chip ${only ? '' : 'active'}`} aria-pressed={!only} onClick={() => setOnly('')}>Alles ({all.length})</button>
-          {DECOR_STATUS.map(([k, l]) => <button key={k} className={`chip ${only === k ? 'active' : ''}`} aria-pressed={only === k} onClick={() => setOnly(k)}>{l} ({all.filter((r) => decorStatus(r) === k).length})</button>)}
+          {STATUS.dekor.map(([k, l]) => [k, l, all.filter((r) => rowStatus(r) === k).length]).filter(([k, , n]) => n || k === only).map(([k, l, n]) => <button key={k} className={`chip ${only === k ? 'active' : ''}`} aria-pressed={only === k} onClick={() => setOnly(k)}>{l} ({n})</button>)}
         </div>
       )}
       extra={(r) => (
         <>
           {field(p, r, 'qty', 'Hoeveel')}{field(p, r, 'who', 'Wie bring')}
-          <select className={`bp-status ${decorStatus(r)}`} value={decorStatus(r)} aria-label={`${r.title}: status`} title="Status" onChange={(e) => p.update(r.id, { done: decorReady(e.target.value), data: { status: e.target.value } })}>
-            {DECOR_STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-          <Printed>{DECOR_STATUS.find(([k]) => k === decorStatus(r))[1]}</Printed>
+          <StatusPick r={r} p={p} />
         </>
       )} />
   )
@@ -314,11 +330,11 @@ function Decor({ p }) {
 
 const Packing = ({ p }) => (
   <Checklist list="paklys" sections={PACK_SECTIONS} p={p} word="items gepak" addLabel="Nuwe item" columns
-    extra={(r) => (r.section.startsWith('Iets oud') ? field(p, r, 'what', 'Wat gaan dit wees?') : null)} />
+    extra={(r) => <>{r.section.startsWith('Iets oud') && field(p, r, 'what', 'Wat gaan dit wees?')}<StatusPick r={r} p={p} /></>} />
 )
 
 const GroomPacking = ({ p }) => (
-  <Checklist list="paklys_bruidegom" sections={GROOM_SECTIONS} p={p} word="items gepak" addLabel="Nuwe item" columns />
+  <Checklist list="paklys_bruidegom" sections={GROOM_SECTIONS} p={p} word="items gepak" addLabel="Nuwe item" columns extra={(r) => <StatusPick r={r} p={p} />} />
 )
 
 function Vendors({ p }) {
@@ -357,7 +373,7 @@ function Vendors({ p }) {
                   {owed > 0 && <p className={`small ${isLate(r) ? 'error' : 'note'}`}>{rand(owed)} moet nog betaal word{isLate(r) ? ', en die datum is verby' : ''}.</p>}
                 </>
               )}
-              {field(p, r, 'note', 'Notas', { area: true, rows: 2 })}
+              <div className="bp-notebox"><Text className="bp-noteline" value={r.data.note} label="Notas" onSave={(note) => p.update(r.id, { data: { note } })} /></div>
               <Files files={r.data.files} change={(fn) => p.setFiles(r.id, fn)} label="Heg kwotasie aan" />
             </section>
           )
@@ -416,6 +432,7 @@ function Drinks({ p, invitations }) {
               </div>
               {!isAlcohol(r.title) && <label className="bp-check"><input type="checkbox" checked={r.data.who === 'almal'} onChange={(e) => p.update(r.id, { data: { who: e.target.checked ? 'almal' : 'volw' } })} /> Tel kinders ook</label>}
               <label className="bp-check"><input type="checkbox" checked={r.done} onChange={(e) => p.update(r.id, { done: e.target.checked })} /> Gekoop</label>
+              <RowNote r={r} p={p} />
             </section>
           )
         })}
@@ -453,7 +470,7 @@ function Menu({ p, invitations }) {
         <p><strong>Vingerete by die kerk:</strong> {line(headcount(invitations, 'church'))}</p>
         <p><strong>Onthaal:</strong> {line(headcount(invitations, 'reception'))}</p>
         {welcome.length > 0 && <p><strong>Welkomdrankie:</strong> {welcome.join(', ')}</p>}
-        <p className="muted small">Merk geregte met neute of vis, sodat julle weet watter bordjies om te maak.</p>
+        <p className="muted small">Kies by neute en vis eers “Ja” of “Nee” wanneer die verskaffer dit bevestig het. So weet julle watter bordjies om te maak.</p>
         <div className="bp-filters bp-who-filter">
           <label><span>Wie is verantwoordelik?</span>
             <select value={who} onChange={(e) => setWho(e.target.value)}>
@@ -464,6 +481,7 @@ function Menu({ p, invitations }) {
         </div>
         {who && !rows.length && <p className="muted">Geen geregte pas by hierdie keuse nie.</p>}
         <datalist id="bp-who-names">{known.map((n) => <option key={n} value={n} />)}</datalist>
+        <datalist id="bp-dish-types">{['Sout', 'Soet', 'Vars', 'Hoofgereg', 'Bykos', 'Nagereg', 'Koek', 'Kinders', 'Drank', 'Opdienware', 'Opsioneel'].map((n) => <option key={n} value={n} />)}</datalist>
       </section>
       <div className="bp-columns">
         {sections.map((s) => (
@@ -477,11 +495,14 @@ function Menu({ p, invitations }) {
                     <Text className="bp-title" value={r.title} label="Gereg" onSave={(title) => p.update(r.id, { title })} />
                     <div className="bp-flags">
                       {[['nuts', 'Neute'], ['fish', 'Vis']].filter(([k]) => menuFlags(r).includes(k)).map(([k, l]) => (
-                        <label key={k}><input type="checkbox" checked={!!r.data[k]} onChange={(e) => p.update(r.id, { data: { [k]: e.target.checked } })} /> {l}</label>
+                        <label key={k}>{l}
+                          <select className={`bp-allergen ${allergen(r, k)}`} value={allergen(r, k)} onChange={(e) => p.update(r.id, { data: { [k]: e.target.value } })}>{ALLERGEN.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+                        </label>
                       ))}
                     </div>
+                    <div className="bp-dish">{field(p, r, 'type', 'Tipe', { list: 'bp-dish-types' })}{field(p, r, 'qty', 'Hoeveel')}{field(p, r, 'who', 'Wie', { list: 'bp-who-names', late: true })}</div>
+                    <RowNote r={r} p={p} />
                   </div>
-                  <div className="bp-extra">{field(p, r, 'who', 'Wie', { list: 'bp-who-names', late: true })}{field(p, r, 'note', 'Hoeveel of notas')}</div>
                   <Remove row={r} p={p} />
                 </li>
               ))}
@@ -538,7 +559,7 @@ function RunSheet({ p }) {
               <button type="button" disabled={i === rows.length - 1} aria-label={`Skuif ${r.title} af`} onClick={() => swap(i, i + 1)}>▼</button>
             </span>
             <Remove row={r} p={p} />
-            <div className="bp-extra">{field(p, r, 'place', 'Ligging')}{field(p, r, 'who', 'Verantwoordelik')}{field(p, r, 'phone', 'Kontaknommer', { type: 'tel' })}{field(p, r, 'note', 'Notas')}</div>
+            <div className="bp-extra">{field(p, r, 'place', 'Ligging')}{field(p, r, 'who', 'Verantwoordelik')}{field(p, r, 'phone', 'Kontaknommer', { type: 'tel' })}<RowNote r={r} p={p} /></div>
           </li>
         ))}
       </ul>
@@ -588,7 +609,8 @@ function Gifts({ p, invitations }) {
           <ul className="bp-list">
             {rows.filter((r) => !open || !r.done).map((r) => (
               <li key={r.id}>
-                <div className="bp-main"><strong>{from(r)}</strong><Text value={r.title} label="Geskenk" onSave={(title) => p.update(r.id, { title })} /></div>
+                <div className="bp-main"><strong>{from(r)}</strong><Text value={r.title} label="Geskenk" onSave={(title) => p.update(r.id, { title })} /><RowNote r={r} p={p} /></div>
+                <select className={`bp-got ${giftStatus(r)}`} value={giftStatus(r)} aria-label={`${r.title}: ontvang?`} onChange={(e) => p.update(r.id, { data: { got: e.target.value } })}>{GIFT_STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
                 <label className="bp-check"><input type="checkbox" checked={r.done} onChange={(e) => p.update(r.id, { done: e.target.checked })} /> Dankieboodskap gestuur</label>
                 <Remove row={r} p={p} />
               </li>
