@@ -259,6 +259,7 @@ export async function exportAll(invitations, seating, planner = []) {
   sheet('Spyskaart', 'spyskaart', [['Deel', 'section', 26], ['Gereg', 'title', 36], ['Neute', (r) => (r.data.nuts ? 'Ja' : ''), 10], ['Vis', (r) => (r.data.fish ? 'Ja' : ''), 10], ['Hoeveel of notas', 'note', 40]])
   sheet('Draaiboek', 'draaiboek', [['Tyd', 'time', 16], ['Wat gebeur', 'title', 40], ['Verantwoordelik', 'who', 26], ['Notas', 'note', 40]])
   sheet('Bruid se paklys', 'paklys', [['Groep', 'section', 30], ['Item', 'title', 36], ['Wat', 'what', 30], ['Gepak', done, 10]])
+  sheet('Bruidegom se paklys', 'paklys_bruidegom', [['Groep', 'section', 30], ['Item', 'title', 36], ['Gepak', done, 10]])
   sheet('Geskenke', 'geskenk', [['Van', 'from', 30], ['Geskenk', 'title', 40], ['Bedank', done, 10]])
 
   download(await wb.xlsx.writeBuffer(), `Troue-RSVP-${stamp()}.xlsx`)
