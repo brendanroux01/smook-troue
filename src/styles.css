@@ -483,7 +483,7 @@ button.sp-family small { color: var(--teal-2); text-decoration: underline; font-
 .sp-seat.oop .sp-num { fill: #6b7774; font-weight: 400; }
 .sp-seat.kom .sp-num, .sp-seat.nee .sp-num { fill: #fff; }
 .sp-seat.kind .sp-num, .sp-seat.ekstra .sp-num { fill: #2b1a12; }
-.sp-item .sp-who { font-size: 23px; fill: var(--ink); dominant-baseline: central; text-anchor: inherit; }
+.sp-item .sp-who { font-size: 23px; fill: var(--ink); dominant-baseline: central; }
 .sp-scroll.layout .sp-item { cursor: move; touch-action: none; }
 .sp-scroll.layout .sp-seat { opacity: 0.5; }
 .sp-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; color: var(--muted); margin: 10px 2px; align-items: center; }
