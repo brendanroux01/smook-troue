@@ -5,6 +5,7 @@ import { DEMO } from '../lib/supabase'
 import Overview from './Overview'
 import Invitations from './Invitations'
 import Seating from './Seating'
+import Planner from './Planner'
 import PhotosAdmin from './PhotosAdmin'
 import SettingsAdmin from './SettingsAdmin'
 import { exportAll } from './excel'
@@ -97,6 +98,7 @@ const TABS = [
   ['oorsig', 'Oorsig'],
   ['gaste', 'Gaste & RSVP'],
   ['tafels', 'Tafelplassing'],
+  ['beplanner', 'Beplanner'],
   ['fotos', "Foto's"],
   ['instellings', 'Instellings'],
 ]
@@ -134,7 +136,8 @@ export default function Admin() {
 
   const download = async () => {
     try {
-      await exportAll(invitations, await api.getSeating())
+      const [seating, planner] = await Promise.all([api.getSeating(), api.listPlanner()])
+      await exportAll(invitations, seating, planner)
     } catch (e) {
       setError(e.message)
     }
@@ -184,6 +187,7 @@ export default function Admin() {
             {tab === 'oorsig' && <Overview invitations={invitations} goTo={setTab} />}
             {tab === 'gaste' && <Invitations invitations={invitations} reload={reload} />}
             {tab === 'tafels' && <Seating invitations={invitations} reload={reload} />}
+            {tab === 'beplanner' && <Planner invitations={invitations} />}
             {tab === 'fotos' && <PhotosAdmin />}
             {tab === 'instellings' && <SettingsAdmin />}
           </>

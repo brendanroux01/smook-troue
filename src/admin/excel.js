@@ -1,6 +1,7 @@
 // Excel invoer en uitvoer (ExcelJS word eers gelaai wanneer dit nodig is)
 import { rsvpLink, newCode, normCode, KIND_LABEL, kindFromName, kindFromText } from '../lib/codes'
 import { buildPeople, occupancy, sortTables } from '../lib/seating'
+import { num } from '../lib/planner'
 import { EVENTS } from '../content'
 
 const loadExcel = () => import('exceljs').then((m) => m.default || m)
@@ -140,7 +141,7 @@ export async function parseGuestList(file, existingCodes) {
   return { list, warnings }
 }
 
-export async function exportAll(invitations, seating) {
+export async function exportAll(invitations, seating, planner = []) {
   const ExcelJS = await loadExcel()
   const wb = new ExcelJS.Workbook()
   wb.creator = 'Tharina & Jeroen'
@@ -241,6 +242,24 @@ export async function exportAll(invitations, seating) {
     for (const p of guests) if (!placed.has(p.id)) line('Nog nie geplaas nie', '', p)
     styleHeader(ts)
   }
+
+  const sheet = (name, list, cols) => {
+    const rows = planner.filter((r) => r.list === list && r.section !== 'opset' && (r.title || Object.keys(r.data).length))
+    if (!rows.length) return
+    const w = wb.addWorksheet(name)
+    w.columns = cols.map(([header, , width]) => ({ header, width }))
+    rows.forEach((r) => w.addRow(cols.map(([, get]) => (typeof get === 'function' ? get(r) : r[get] ?? r.data[get]) ?? '')))
+    styleHeader(w)
+  }
+  const done = (r) => (r.done ? 'Ja' : 'Nee')
+  sheet('Taaklys', 'taak', [['Wanneer', 'section', 24], ['Taak', 'title', 48], ['Wie', 'who', 20], ['Teen', 'due', 14], ['Klaar', done, 10]])
+  sheet('Verskaffers', 'verskaffer', [['Soort', 'section', 26], ['Naam', 'title', 28], ['Kontakpersoon', 'contact', 22], ['Telefoon', 'phone', 16], ['E-pos', 'email', 28],
+    ['Nog te betaal (R)', (r) => (r.done ? 0 : num(r.data.owed) ?? r.data.owed), 18], ['Teen', 'due', 14], ['Ten volle betaal', done, 16], ['Notas', 'note', 40]])
+  sheet('Dekor', 'dekor', [['Groep', 'section', 22], ['Item', 'title', 40], ['Hoeveel', 'qty', 12], ['Wie bring', 'who', 20], ['Gereed', done, 10]])
+  sheet('Spyskaart', 'spyskaart', [['Deel', 'section', 26], ['Gereg', 'title', 36], ['Neute', (r) => (r.data.nuts ? 'Ja' : ''), 10], ['Vis', (r) => (r.data.fish ? 'Ja' : ''), 10], ['Hoeveel of notas', 'note', 40]])
+  sheet('Draaiboek', 'draaiboek', [['Tyd', 'time', 16], ['Wat gebeur', 'title', 40], ['Verantwoordelik', 'who', 26], ['Notas', 'note', 40]])
+  sheet('Bruid se paklys', 'paklys', [['Groep', 'section', 30], ['Item', 'title', 36], ['Wat', 'what', 30], ['Gepak', done, 10]])
+  sheet('Geskenke', 'geskenk', [['Van', 'from', 30], ['Geskenk', 'title', 40], ['Bedank', done, 10]])
 
   download(await wb.xlsx.writeBuffer(), `Troue-RSVP-${stamp()}.xlsx`)
 }

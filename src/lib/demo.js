@@ -1,4 +1,5 @@
 import { isChild, KIND_LABEL, kindFromName } from './codes'
+import { SEED } from './plannerSeed'
 // Demo-modus: alles word net in die blaaier (localStorage) gestoor, vir toetsing sonder Supabase.
 const KEY = 'smook-demo-v3'
 const uid = () => crypto.randomUUID()
@@ -108,3 +109,9 @@ export async function saveSeating(d) {
   db.seating = { items: merge(s.items, d.items, d.removeItems), seats: merge(s.seats, d.seats, d.removeSeats), room: d.room || s.room }
   save(db)
 }
+
+const planner = (db) => (db.planner ||= clone(SEED))
+export async function listPlanner() { const db = load(); const p = planner(db); save(db); return clone(p).sort((a, b) => a.position - b.position) }
+export async function addPlannerItem(row) { const db = load(); planner(db).push(clone(row)); save(db) }
+export async function updatePlannerItem(id, patch) { const db = load(); Object.assign(planner(db).find((x) => x.id === id), clone(patch)); save(db) }
+export async function deletePlannerItem(id) { const db = load(); db.planner = planner(db).filter((x) => x.id !== id); save(db) }

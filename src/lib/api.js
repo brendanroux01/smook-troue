@@ -1,6 +1,7 @@
 import { supabase, DEMO, BUCKET } from './supabase'
 import { normCode, COMPANION, isCompanionName, isChild, KIND_LABEL, kindFromName } from './codes'
 import * as demo from './demo'
+import { SEED } from './plannerSeed'
 
 const fail = (error) => {
   if (error) throw new Error(error.message || String(error))
@@ -252,4 +253,36 @@ export async function saveSeating(d) {
   if (d.removeSeats.length) fail((await supabase.from('seat_assignments').delete().in('id', d.removeSeats)).error)
   if (d.seats.length) fail((await supabase.from('seat_assignments').upsert(d.seats)).error)
   if (d.removeItems.length) fail((await supabase.from('seating_items').delete().in('id', d.removeItems)).error)
+}
+
+// ---------- Beplanner ----------
+
+export async function listPlanner() {
+  if (DEMO) return demo.listPlanner()
+  const read = () => supabase.from('planner_items').select('id, list, section, title, done, position, data').order('position').limit(1000)
+  let { data, error } = await read()
+  fail(error)
+  if (!data.length) {
+    fail((await supabase.from('planner_items').upsert(SEED, { onConflict: 'id', ignoreDuplicates: true })).error)
+    ;({ data, error } = await read())
+    fail(error)
+  }
+  return data
+}
+
+export async function addPlannerItem(row) {
+  if (DEMO) return demo.addPlannerItem(row)
+  fail((await supabase.from('planner_items').insert(row)).error)
+}
+
+export async function updatePlannerItem(id, patch) {
+  if (DEMO) return demo.updatePlannerItem(id, patch)
+  const { data, error } = await supabase.from('planner_items').update(patch).eq('id', id).select('id')
+  fail(error)
+  if (!data.length) throw new Error('Die item bestaan nie meer nie')
+}
+
+export async function deletePlannerItem(id) {
+  if (DEMO) return demo.deletePlannerItem(id)
+  fail((await supabase.from('planner_items').delete().eq('id', id)).error)
 }
