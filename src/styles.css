@@ -733,6 +733,7 @@ button.sp-family small { color: var(--teal-2); text-decoration: underline; font-
   .bp .bp-extra input:nth-child(n), .bp .bp-extra .date-field { width: 100%; }
   .bp .bp-extra select { font-size: 16px; width: 100%; }
   .bp-extra > .bp-status, .bp-list:not(.bp-run) .bp-extra > .bp-note, .bp-extra > .bp-what { grid-column: 1 / -1; }
+  .bp-diet .bp-extra { flex: 1 0 100%; }
   .bp-run .bp-extra { padding-left: 0; grid-template-columns: 1fr 1fr; }
   .bp-list .bp-extra .date-field { min-width: 0; }
   .bp-card .bp-x, .bp-files .bp-x { flex: none; }

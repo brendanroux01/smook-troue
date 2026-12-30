@@ -28,7 +28,7 @@ export const SHEETS = {
     { h: 'Gekoop', get: 'done', w: 10, check: true }],
     notes: (c) => [`Vir ${c.plan.volw} volwassenes en ${c.plan.kind} kinders, met ${c.plan.extra}% ekstra. Kinders tel nooit by alkohol nie, en babas tel nie.`] },
   spyskaart: { name: 'Spyskaart', cols: [
-    { h: 'Deel', get: 'section', w: 26, group: true }, { h: 'Gereg', get: 'title', w: 36 }, { h: 'Neute', get: (r) => (flagged(r, 'nuts') ? 'Ja' : ''), w: 10 }, { h: 'Vis', get: (r) => (flagged(r, 'fish') ? 'Ja' : ''), w: 10 }, { h: 'Hoeveel of notas', get: 'note', w: 40 }],
+    { h: 'Deel', get: 'section', w: 26, group: true }, { h: 'Gereg', get: 'title', w: 36 }, { h: 'Wie', get: 'who', w: 20 }, { h: 'Neute', get: (r) => (flagged(r, 'nuts') ? 'Ja' : ''), w: 10 }, { h: 'Vis', get: (r) => (flagged(r, 'fish') ? 'Ja' : ''), w: 10 }, { h: 'Hoeveel of notas', get: 'note', w: 40 }],
     notes: (c) => [...(c.welcome.length ? [`Welkomdrankie: ${c.welcome.join(', ')}.`] : []), ...[['Vingerete by die kerk', 'church'], ['Onthaal', 'reception']].map(([l, e]) => {
       const n = headcount(c.invitations, e)
       return `${l}: ${n.kom.volw} volwassenes en ${n.kom.kind} kinders het bevestig, ${n.moontlik.volw + n.moontlik.kind} het nog nie geantwoord nie.`
