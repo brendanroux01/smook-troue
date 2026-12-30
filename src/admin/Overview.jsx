@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as api from '../lib/api'
 import { EVENTS } from '../content'
-import { daysLeft, inDays, today, isLate, fmtDay, num, rand, priority } from '../lib/planner'
+import { daysLeft, inDays, today, isLate, fmtDay, num, rand, priority, isNvt } from '../lib/planner'
 import { useSettings } from '../lib/useSettings'
 
 function Stat({ n, label, tone }) {
@@ -15,7 +15,7 @@ function Stat({ n, label, tone }) {
 
 // Alles kom uit die Beplanner en die instellings, so niks hoef twee keer ingevul te word nie.
 // 'n Taak met 'n datum en 'n tyd is 'n afspraak.
-function agenda(open, owing, deadline) {
+function agenda(open, owing, deadline, booked) {
   const now = today()
   const task = (r) => ({ id: r.id, title: r.title, day: r.data.due, time: r.data.time, who: r.data.who, late: isLate(r), view: 'taak' })
   const pay = (r) => ({ id: r.id, title: `Betaal ${r.title || r.section}${num(r.data.owed) > 0 ? `: ${rand(num(r.data.owed))}` : ''}`, day: r.data.due, late: isLate(r), view: 'verskaffer' })
@@ -23,7 +23,7 @@ function agenda(open, owing, deadline) {
   const isDate = (r) => r.data.due >= now && !!r.data.time
 
   const dates = [
-    ...open.filter(isDate).map(task),
+    ...[...open, ...booked].filter(isDate).map(task),
     ...owing.filter((r) => r.data.due >= now).map(pay),
     ...(deadline >= now ? [{ id: 'rsvp', title: 'RSVP-sperdatum vir gaste', day: deadline, view: null }] : []),
   ].sort(byDay)
@@ -74,11 +74,11 @@ export default function Overview({ invitations, goTo }) {
   const [error, setError] = useState('')
   const settings = useSettings()
   useEffect(() => { api.listPlanner().then(setPlan).catch(() => setError('Die Beplanner se inligting kon nie laai nie. Herlaai die bladsy.')) }, [])
-  const tasks = (plan || []).filter((r) => r.list === 'taak')
+  const tasks = (plan || []).filter((r) => r.list === 'taak' && !isNvt(r))
   const open = tasks.filter((r) => !r.done)
   const owing = (plan || []).filter((r) => r.list === 'verskaffer' && !r.done && r.data.due)
   const taskPct = tasks.length ? Math.round(((tasks.length - open.length) / tasks.length) * 100) : 0
-  const { dates, attention } = agenda(open, owing, settings?.rsvp_deadline)
+  const { dates, attention } = agenda(open, owing, settings?.rsvp_deadline, tasks.filter((r) => r.done && r.data.status === 'klaar_bespreek'))
 
   return (
     <div className="overview">

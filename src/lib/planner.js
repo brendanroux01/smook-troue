@@ -23,13 +23,35 @@ export function parseDay(text) {
 export const PRIORITIES = [['hoog', 'Hoog'], ['gewoon', 'Gewoon'], ['laag', 'Laag']]
 export const priority = (r) => r.data.prio || 'gewoon'
 
-// Dekor: 'gereed' en 'opgestel' tel as klaar
-export const DECOR_STATUS = [['benodig', 'Benodig'], ['bestel', 'Bestel'], ['ontvang', 'Ontvang'], ['gereed', 'Gereed'], ['opgestel', 'Opgestel']]
-export const decorReady = (s) => s === 'gereed' || s === 'opgestel'
-export function decorStatus(r) {
-  const s = r.data.status || 'benodig'
-  return decorReady(s) === r.done ? s : r.done ? 'gereed' : 'benodig'
+// Statusse per lys, soos in Brendan se werkboek. "Bevestig" beteken daar dat dit nog bevestig moet word.
+const NA = [['nvt_voorlopig', 'N.v.t. voorlopig'], ['nvt', 'N.v.t.']]
+const PACK_STATUS = [['pak', 'Om te pak'], ['besluit', 'Besluit'], ['gepak', 'Gepak'], ['nvt', 'N.v.t.']]
+export const STATUS = {
+  taak: [['uitstaande', 'Uitstaande'], ['beplan', 'Beplan'], ['in_proses', 'In proses'], ['bevestig', 'Moet bevestig'], ['wag', 'Wag'], ['klaar', 'Klaar'], ['klaar_besluit', 'Klaar (besluit)'], ['klaar_bespreek', 'Klaar (bespreek)'], ...NA],
+  dekor: [['benodig', 'Benodig'], ['uitstaande', 'Uitstaande'], ['beplan', 'Beplan'], ['bevestig', 'Moet bevestig'], ['wag', 'Wag'], ['verskaffer', 'Verskaffer'], ['beskikbaar_deels', 'Deels beskikbaar'], ['beskikbaar', 'Beskikbaar'], ['bestel', 'Bestel'], ['ontvang', 'Ontvang'], ['gereed', 'Gereed'], ['opgestel', 'Opgestel'], ...NA],
+  paklys: PACK_STATUS,
+  paklys_bruidegom: PACK_STATUS,
 }
+const FIRST = { taak: ['uitstaande', 'klaar'], dekor: ['benodig', 'gereed'], paklys: ['pak', 'gepak'], paklys_bruidegom: ['pak', 'gepak'] }
+const NVT = ['nvt', 'nvt_voorlopig']
+// Hierdie statusse stoor ook done = true, sodat niks daarvan nog as oop wys nie
+export const isClosed = (s) => ['klaar', 'klaar_besluit', 'klaar_bespreek', 'gereed', 'opgestel', 'gepak', ...NVT].includes(s)
+export function rowStatus(r) {
+  const s = r.data.status
+  return STATUS[r.list].some(([k]) => k === s) && isClosed(s) === r.done ? s : FIRST[r.list][r.done ? 1 : 0]
+}
+export const statusLabel = (r) => STATUS[r.list].find(([k]) => k === rowStatus(r))[1]
+// Wat nie van toepassing is nie, tel nie as klaar of oop nie
+export const isNvt = (r) => r.done && NVT.includes(r.data.status)
+// Die merkblokkie en die status bly so altyd dieselfde
+export const tick = (r, on) => ({ done: on, ...(STATUS[r.list] ? { data: { status: FIRST[r.list][on ? 1 : 0] } } : {}) })
+
+// Neute en vis: net 'Ja' of 'Nee' as iemand dit bevestig het
+export const ALLERGEN = [['bevestig', 'Moet bevestig'], ['ja', 'Ja'], ['nee', 'Nee'], ['nvt', 'N.v.t.']]
+export const allergen = (r, k) => (r.data[k] === true ? 'ja' : r.data[k] || 'bevestig')
+
+export const GIFT_STATUS = [['beloof', 'Beloof, nog nie ontvang nie'], ['ontvang', 'Ontvang']]
+export const giftStatus = (r) => r.data.got || 'ontvang'
 
 export const isLate = (r) => !r.done && !!r.data.due && r.data.due < today()
 export const rand = (n) => {
