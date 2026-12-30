@@ -228,14 +228,18 @@ const mense = (v, k) => `${v} ${v === 1 ? 'volwassene' : 'volwassenes'} en ${k} 
 const NO_ONE = ' '
 const DUE = [['alle', 'Enige datum'], ['verby', 'Datum verby'], ['7', 'Volgende 7 dae'], ['30', 'Volgende 30 dae'], ['geen', 'Sonder datum']]
 
+// Name onder "Wie", elkeen een keer, al is dit met 'n ander hoofletter getik
+const whoNames = (rows) => [...new Map(rows.map((r) => (r.data.who || '').trim()).filter(Boolean).map((n) => [n.toLowerCase(), n])).values()].sort((a, b) => a.localeCompare(b, 'af'))
+const sameWho = (r, who) => (r.data.who || '').trim().toLowerCase() === who.trim().toLowerCase()
+
 function Tasks({ p }) {
   const [f, setF] = useState({ who: '', due: 'alle', prio: '', status: '' })
   const all = p.rows.filter((r) => r.list === 'taak')
-  const names = [...new Map(all.map((r) => (r.data.who || '').trim()).filter(Boolean).map((n) => [n.toLowerCase(), n])).values()].sort((a, b) => a.localeCompare(b, 'af'))
+  const names = whoNames(all)
   const active = f.who || f.due !== 'alle' || f.prio || f.status
   const match = (r) => {
     const { due } = r.data
-    if (f.who && (r.data.who || '').trim().toLowerCase() !== f.who.trim().toLowerCase()) return false
+    if (f.who && !sameWho(r, f.who)) return false
     if (f.prio && priority(r) !== f.prio) return false
     if (f.status && r.done !== (f.status === 'klaar')) return false
     if (f.due === 'geen') return !due
@@ -270,7 +274,7 @@ function Tasks({ p }) {
         )}
         extra={(r) => (
           <>
-            {field(p, r, 'who', 'Wie')}
+            {field(p, r, 'who', 'Wie', { late: true })}
             <DateField className={`bp-due ${r.data.due ? '' : 'empty'}`} value={r.data.due} label="Teen wanneer" onSave={(due) => p.update(r.id, { data: { due } })} />
             {field(p, r, 'time', 'Tyd')}
             <select className={`bp-prio ${priority(r)}`} value={priority(r)} aria-label={`${r.title}: prioriteit`} title="Prioriteit" onChange={(e) => p.update(r.id, { data: { prio: e.target.value } })}>
@@ -429,7 +433,16 @@ function Drinks({ p, invitations }) {
 }
 
 function Menu({ p, invitations }) {
-  const rows = p.rows.filter((r) => r.list === 'spyskaart')
+  const [who, setWho] = useState('')
+  const all = p.rows.filter((r) => r.list === 'spyskaart')
+  const dishes = all.filter((r) => r.section !== DIET_SECTION)
+  // Die private dieetnotas gaan nooit saam op een persoon se lys nie
+  const match = (r) => r.section !== DIET_SECTION && sameWho(r, who)
+  useMatch(p, who ? match : null)
+  const rows = who ? all.filter(match) : all
+  const names = whoNames(dishes)
+  const known = whoNames(p.rows.filter((r) => ['taak', 'dekor', 'draaiboek', 'spyskaart'].includes(r.list)))
+  const sections = who ? MENU_SECTIONS.filter((s) => rows.some((r) => r.section === s)) : MENU_SECTIONS
   const kids = headcount(invitations, 'reception')
   const welcome = welcomeDrinks(p.rows)
   const line = (h) => `${mense(h.kom.volw, h.kom.kind)} het bevestig. ${h.moontlik.volw + h.moontlik.kind} het nog nie geantwoord nie.`
@@ -441,9 +454,19 @@ function Menu({ p, invitations }) {
         <p><strong>Onthaal:</strong> {line(headcount(invitations, 'reception'))}</p>
         {welcome.length > 0 && <p><strong>Welkomdrankie:</strong> {welcome.join(', ')}</p>}
         <p className="muted small">Merk geregte met neute of vis, sodat julle weet watter bordjies om te maak.</p>
+        <div className="bp-filters bp-who-filter">
+          <label><span>Wie is verantwoordelik?</span>
+            <select value={who} onChange={(e) => setWho(e.target.value)}>
+              {[['', 'Almal'], ...names.map((n) => [n, n]), [NO_ONE, 'Nog niemand'], ...(who && who !== NO_ONE && !names.includes(who) ? [[who, who]] : [])].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </label>
+          {who && <button className="link-btn" onClick={() => setWho('')}>Wys alles</button>}
+        </div>
+        {who && !rows.length && <p className="muted">Geen geregte pas by hierdie keuse nie.</p>}
+        <datalist id="bp-who-names">{known.map((n) => <option key={n} value={n} />)}</datalist>
       </section>
       <div className="bp-columns">
-        {MENU_SECTIONS.map((s) => (
+        {sections.map((s) => (
           <section className="admin-card bp-group" key={s}>
             <h2>{s}</h2>
             {s === 'Kinderspyskaart' && <p className="small muted">{kids.kom.kind} {kids.kom.kind === 1 ? 'kind' : 'kinders'} het vir die onthaal bevestig, {kids.moontlik.kind} het nog nie geantwoord nie.</p>}
@@ -458,16 +481,16 @@ function Menu({ p, invitations }) {
                       ))}
                     </div>
                   </div>
-                  <div className="bp-extra">{field(p, r, 'note', 'Hoeveel of notas')}</div>
+                  <div className="bp-extra">{field(p, r, 'who', 'Wie', { list: 'bp-who-names', late: true })}{field(p, r, 'note', 'Hoeveel of notas')}</div>
                   <Remove row={r} p={p} />
                 </li>
               ))}
             </ul>
-            <Add label="Voeg iets by" onAdd={(title) => p.add({ list: 'spyskaart', section: s, title })} />
+            <Add label="Voeg iets by" onAdd={(title) => p.add({ list: 'spyskaart', section: s, title, ...(who.trim() ? { data: { who } } : {}) })} />
           </section>
         ))}
       </div>
-      <section className="admin-card bp-diet">
+      {!who && <section className="admin-card bp-diet">
         <h2>{DIET_SECTION}</h2>
         <p className="muted small">Net julle eie notas. Gaste sien dit nie en word nie daaroor gevra nie.</p>
         <ul className="bp-list">
@@ -480,7 +503,7 @@ function Menu({ p, invitations }) {
           ))}
         </ul>
         <Add label="Vir wie?" onAdd={(title) => p.add({ list: 'spyskaart', section: DIET_SECTION, title })} />
-      </section>
+      </section>}
     </>
   )
 }
