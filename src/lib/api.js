@@ -225,3 +225,31 @@ export async function updateSettings(patch) {
   if (DEMO) return demo.updateSettings(patch)
   fail((await supabase.from('settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', 1)).error)
 }
+
+// ---------- Tafelplassing ----------
+
+export async function getSeating() {
+  const [items, seats, set] = DEMO
+    ? await demo.getSeating()
+    : await Promise.all([
+        supabase.from('seating_items').select('id, type, name, seats, ends, is_kids, x, y, w, h, rotation').order('created_at'),
+        supabase.from('seat_assignments').select('id, guest_id, label, item_id, seat'),
+        supabase.from('settings').select('seating_room').eq('id', 1).single(),
+      ])
+  fail(items.error || seats.error || set.error)
+  return {
+    items: items.data,
+    seats: Object.fromEntries(seats.data.map((s) => [s.id, s])),
+    room: set.data.seating_room,
+  }
+}
+
+// Volgorde maak saak: tafels eers, dan sitplekke, en eers daarna word ou tafels verwyder
+export async function saveSeating(d) {
+  if (DEMO) return demo.saveSeating(d)
+  if (d.room) fail((await supabase.from('settings').update({ seating_room: d.room }).eq('id', 1)).error)
+  if (d.items.length) fail((await supabase.from('seating_items').upsert(d.items)).error)
+  if (d.removeSeats.length) fail((await supabase.from('seat_assignments').delete().in('id', d.removeSeats)).error)
+  if (d.seats.length) fail((await supabase.from('seat_assignments').upsert(d.seats)).error)
+  if (d.removeItems.length) fail((await supabase.from('seating_items').delete().in('id', d.removeItems)).error)
+}

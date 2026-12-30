@@ -4,6 +4,7 @@ import * as api from '../lib/api'
 import { DEMO } from '../lib/supabase'
 import Overview from './Overview'
 import Invitations from './Invitations'
+import Seating from './Seating'
 import PhotosAdmin from './PhotosAdmin'
 import SettingsAdmin from './SettingsAdmin'
 import { exportAll } from './excel'
@@ -95,6 +96,7 @@ function NewPassword({ onDone }) {
 const TABS = [
   ['oorsig', 'Oorsig'],
   ['gaste', 'Gaste & RSVP'],
+  ['tafels', 'Tafelplassing'],
   ['fotos', "Foto's"],
   ['instellings', 'Instellings'],
 ]
@@ -130,6 +132,14 @@ export default function Admin() {
     if (allowed) reload()
   }, [allowed, reload])
 
+  const download = async () => {
+    try {
+      await exportAll(invitations, await api.getSeating())
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
   if (session === undefined) return <div className="admin-login"><p>Laai…</p></div>
   if (needsPw && session) return <NewPassword onDone={() => { setNeedsPw(false); sessionStorage.removeItem('needsPw'); window.history.replaceState(null, '', '/admin') }} />
   if (!session) return <Login />
@@ -158,7 +168,7 @@ export default function Admin() {
           ))}
         </nav>
         <div className="admin-actions">
-          <button className="btn btn-light btn-small" disabled={!invitations} onClick={() => exportAll(invitations)}>Laai Excel af</button>
+          <button className="btn btn-light btn-small" disabled={!invitations} onClick={download}>Laai Excel af</button>
           <Link to="/" className="btn btn-ghost btn-small">Webwerf</Link>
           <button className="btn btn-ghost btn-small" onClick={() => setNeedsPw(true)}>Verander wagwoord</button>
           <button className="btn btn-ghost btn-small" onClick={api.signOut}>Meld af</button>
@@ -173,6 +183,7 @@ export default function Admin() {
           <>
             {tab === 'oorsig' && <Overview invitations={invitations} goTo={setTab} />}
             {tab === 'gaste' && <Invitations invitations={invitations} reload={reload} />}
+            {tab === 'tafels' && <Seating invitations={invitations} reload={reload} />}
             {tab === 'fotos' && <PhotosAdmin />}
             {tab === 'instellings' && <SettingsAdmin />}
           </>

@@ -1,5 +1,6 @@
 // Excel invoer en uitvoer (ExcelJS word eers gelaai wanneer dit nodig is)
 import { rsvpLink, newCode, normCode, KIND_LABEL, kindFromName, kindFromText } from '../lib/codes'
+import { buildPeople, occupancy, sortTables } from '../lib/seating'
 import { EVENTS } from '../content'
 
 const loadExcel = () => import('exceljs').then((m) => m.default || m)
@@ -139,7 +140,7 @@ export async function parseGuestList(file, existingCodes) {
   return { list, warnings }
 }
 
-export async function exportAll(invitations) {
+export async function exportAll(invitations, seating) {
   const ExcelJS = await loadExcel()
   const wb = new ExcelJS.Workbook()
   wb.creator = 'Tharina & Jeroen'
@@ -212,6 +213,34 @@ export async function exportAll(invitations) {
     .filter((i) => !i.responded_at)
     .forEach((i) => pending.addRow({ h: i.household, p: i.guests.map((g) => g.full_name).join(', '), c: i.code, l: rsvpLink(i.code) }))
   styleHeader(pending)
+
+  if (seating) {
+    const ts = wb.addWorksheet('Tafelplassing')
+    ts.columns = [
+      { header: 'Tafel', key: 't', width: 20 },
+      { header: 'Stoel', key: 's', width: 14 },
+      { header: 'Naam en van', key: 'n', width: 32 },
+      { header: 'Gesin / Paartjie', key: 'h', width: 30 },
+      { header: 'Tipe', key: 'k', width: 12 },
+      { header: 'Kom onthaal', key: 'r', width: 22 },
+    ]
+    const guests = buildPeople(invitations, seating.seats)
+    const occ = occupancy(seating.seats, guests)
+    const line = (t, s, p) => ts.addRow({ t, s, n: p.name, h: p.extra ? '' : p.household, k: KIND_LABEL[p.kind], r: { kom: 'Ja', wag: 'Nog nie geantwoord', nee: 'Nee' }[p.status] })
+    const placed = new Set()
+    for (const t of sortTables(seating.items)) {
+      const o = occ.get(t.id)
+      for (let k = 0; k < t.seats; k++) {
+        const p = o?.chairs.get(k)
+        if (!p) continue
+        placed.add(p.id)
+        line(t.name, k + 1, p)
+      }
+      for (const b of o?.babies || []) { placed.add(b.id); line(t.name, 'geen (baba)', b) }
+    }
+    for (const p of guests) if (!placed.has(p.id)) line('Nog nie geplaas nie', '', p)
+    styleHeader(ts)
+  }
 
   download(await wb.xlsx.writeBuffer(), `Troue-RSVP-${stamp()}.xlsx`)
 }

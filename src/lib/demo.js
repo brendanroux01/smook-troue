@@ -96,3 +96,15 @@ export async function importInvitations(list) {
   }
   save(db); return list.length
 }
+
+export async function getSeating() {
+  const s = load().seating || { items: [], seats: [], room: { w: 2000, h: 1500 } }
+  return [{ data: s.items }, { data: s.seats }, { data: { seating_room: s.room } }]
+}
+export async function saveSeating(d) {
+  const db = load()
+  const s = db.seating || { items: [], seats: [], room: { w: 2000, h: 1500 } }
+  const merge = (old, upd, del) => [...old.filter((o) => !del.includes(o.id) && !upd.some((u) => u.id === o.id)), ...upd]
+  db.seating = { items: merge(s.items, d.items, d.removeItems), seats: merge(s.seats, d.seats, d.removeSeats), room: d.room || s.room }
+  save(db)
+}
