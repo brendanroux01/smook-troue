@@ -119,7 +119,7 @@ function Item({ item, occ, picked, selected, armed, layout }) {
             <circle r={CHAIR_R} />
             <text transform={`rotate(${-rot})`} className="sp-num">{p ? `${p.first[0]}${p.last ? p.last.split(/\s+/).pop()[0] : ''}` : k + 1}</text>
             {p && !layout && (
-              <text transform={`rotate(${c.a}) translate(${CHAIR_R + 6} 0) ${flip ? 'rotate(180)' : ''}`} textAnchor={flip ? 'end' : 'start'} className="sp-who">{clip(p.short, 9)}</text>
+              <text transform={`rotate(${c.a}) translate(${CHAIR_R + 6} 0) ${flip ? 'rotate(180)' : ''}`} style={{ textAnchor: flip ? 'end' : 'start' }} className="sp-who">{clip(p.short, 9)}</text>
             )}
           </g>
         )
