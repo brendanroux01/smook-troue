@@ -601,8 +601,9 @@ button.sp-family small { color: var(--teal-2); text-decoration: underline; font-
 .bp-move button { border: none; background: none; color: var(--teal-2); width: 28px; height: 32px; cursor: pointer; }
 .bp-move button:disabled { opacity: 0.25; cursor: default; }
 .bp-gift { max-width: 560px; }
+.bp-p { display: none; }
 .bp-undo { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; background: var(--teal); color: #fff; border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); max-width: calc(100vw - 20px); }
-@media (max-width: 800px) {
+@media screen and (max-width: 800px) { /* net skerm: 'n staande A4 is ook smaller as 800px */
   .bp-columns { columns: 1; }
   .bp input:not([type='checkbox']), .bp textarea, .bp .bp-extra input { font-size: 16px; } /* keer dat iPhone inzoem */
   .bp-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -18px; padding: 2px 18px 6px; }
@@ -624,7 +625,18 @@ button.sp-family small { color: var(--teal-2); text-decoration: underline; font-
   .bp .admin-card { box-shadow: none; padding: 6px 0; margin-bottom: 8px; }
   .bp-columns { columns: 2; }
   .bp-list li { padding: 1px 0; break-inside: avoid; flex-wrap: nowrap; }
-  .bp input:not([type='checkbox']), .bp textarea { border-color: transparent; background: none; padding-block: 1px; font-size: 10pt; }
-  .bp ::placeholder, .bp .bp-due.empty { color: transparent; }
+  .bp input:not([type='checkbox']), .bp textarea, .bp .bp-gift { display: none; }
+  .bp-p { display: block; font-size: 10pt; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-line; }
+  .bp-main { flex: 1 1 0; }
+  .bp-main > .bp-p, .bp-main > .small, .bp-flags { padding-left: 0; padding-right: 0; }
+  .bp-list li.done .bp-main > .bp-p { text-decoration: line-through; }
+  .bp-flags label:not(:has(:checked)) { display: none; }
+  .bp-extra { flex: 0 1 auto; max-width: 48%; order: 0; padding: 0; gap: 10px; justify-content: flex-end; }
+  .bp-extra .bp-p { font-weight: 700; }
+  .bp-run li > .bp-p { flex: 0 0 26mm; font-weight: 700; color: var(--teal-2); }
+  .bp-card-top .bp-p { font: 600 14pt var(--serif); color: var(--teal); }
+  .bp-list li { align-items: flex-start; }
+  .bp input[type='checkbox'] { width: 15px; height: 15px; margin-top: 1px; }
+  .bp-group h2 { break-after: avoid; }
   .bp-card { break-inside: avoid; }
 }
